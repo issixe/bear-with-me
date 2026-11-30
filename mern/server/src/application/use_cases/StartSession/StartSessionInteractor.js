@@ -15,72 +15,77 @@ import { StartSessionInputBoundary } from "./StartSessionInputBoundary.js";
 import { StartSessionOutputData } from "./StartSessionOutputData.js";
 
 export class StartSessionInteractor extends StartSessionInputBoundary {
-    constructor({ dataAccess, presenter }) {
-        super();
-        this.dataAccess = dataAccess;
-        this.presenter = presenter;
+  constructor({ dataAccess, presenter }) {
+    super();
+    this.dataAccess = dataAccess;
+    this.presenter = presenter;
+  }
+
+  async execute({ userId, lessonId }) {
+    // Check that the user and lesson referenced actually exist
+
+    if (!userId) {
+      this.presenter.prepareFailView("User ID is required", "INVALID_INPUT");
+      return;
     }
 
-    async execute({ userId, lessonId }) {
-        // Check that the user and lesson referenced actually exist
-        // TODO: restore once users are seeded
-
-        // if (!userId) {
-        //   throw new Error("User ID is required");
-        // }
-
-        if (!lessonId) {
-            this.presenter.prepareFailView("Lesson ID is required");
-            return;
-        }
-
-        // const userProfile = await this.dataAccess.getUserById(userId);
-
-        // if (!userProfile) {
-        //   throw new Error(`User with ID ${userId} not found`);
-        // }
-
-        const lesson = await this.dataAccess.getLessonById(lessonId);
-
-        if (!lesson) {
-            this.presenter.prepareFailView(
-                `Lesson with ID ${lessonId} not found`,
-            );
-            return;
-        }
-
-        const module = await this.dataAccess.findModuleForLesson(lessonId);
-
-        const stage = lesson.startingStage;
-        const customerMood = "angry";
-
-        const session = new Session({ userId, lessonId, stage, customerMood });
-
-        const sessionId = await this.dataAccess.saveNewSession(session);
-
-        const customerResponse = lesson.getCustomerResponses(
-            lesson.startingStage,
-            customerMood,
-        );
-
-        const options = lesson.getUserResponses(lesson.startingStage);
-
-        const pipWords = lesson.getPipWords(lesson.startingStage);
-
-        const outputData = new StartSessionOutputData({
-            sessionId,
-            lessonId,
-            title: lesson.title,
-            moduleId: module?.moduleId ?? null,
-            moduleTitle: module?.title ?? null,
-            stageCount: Object.keys(lesson.stages).length,
-            stage,
-            customerMood,
-            customerResponse,
-            pipWords,
-            options,
-        });
-
-        this.presenter.prepareSuccessView(outputData);
+    if (!lessonId) {
+      this.presenter.prepareFailView("Lesson ID is required", "INVALID_INPUT");
+      return;
     }
+
+    const user = await this.dataAccess.getUserById(userId);
+
+    if (!user) {
+      this.presenter.prepareFailView(
+        `User with ID ${userId} not found`,
+        "NOT_FOUND",
+      );
+      return;
+    }
+
+    const lesson = await this.dataAccess.getLessonById(lessonId);
+
+    if (!lesson) {
+      this.presenter.prepareFailView(
+        `Lesson with ID ${lessonId} not found`,
+        "NOT_FOUND",
+      );
+      return;
+    }
+
+    const module = await this.dataAccess.findModuleForLesson(lessonId);
+
+    const stage = lesson.startingStage;
+    const customerMood = "angry";
+
+    const session = new Session({ userId, lessonId, stage, customerMood });
+
+    const sessionId = await this.dataAccess.saveNewSession(session);
+
+    const customerResponse = lesson.getCustomerResponses(
+      lesson.startingStage,
+      customerMood,
+    );
+
+    const options = lesson.getUserResponses(lesson.startingStage);
+
+    const pipWords = lesson.getPipWords(lesson.startingStage);
+
+    const outputData = new StartSessionOutputData({
+      sessionId,
+      lessonId,
+      title: lesson.title,
+      moduleId: module?.moduleId ?? null,
+      moduleTitle: module?.title ?? null,
+      stageCount: Object.keys(lesson.stages).length,
+      stage,
+      customerMood,
+      customerResponse,
+      pipWords,
+      options,
+    });
+
+    this.presenter.prepareSuccessView(outputData);
+  }
 }
