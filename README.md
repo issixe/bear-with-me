@@ -1,146 +1,100 @@
 # Call Stack
 
-This project is a small MERN app for our GeneSys FTL Design Project
+## Problem Statement
 
-- A React frontend in `mern/client`
-- An Express API in `mern/server`
-- A MongoDB database connection 
+At Genesys, call center agents face lots of angry calls, daily. Some people can have a lot of trouble dealing with high conflict calls. 
+Managers can also use an admin page to find the toughest conversations and create custom lessons.
 
-## Project structure
+Call Stack is a MERN web app for the Genesys FTL Project. It lets agents browse training modules and work through the lessons inside each one, providing direct and instant feedback for different situations. 
 
-```bash
-call-stack/
-├── .env.example
-├── .gitignore
-├── mern/
-│   ├── client/
-│   └── server/
-└── README.md
+## Code Architecture
+
+The client follows Clean Architecture, organized by layer:
+
 ```
+mern/
+├── client/src/
+│   ├── domain/          # Entities: Module, Lesson, Session, User
+│   ├── application/     # Use cases (ListModules, ListLessons) and services
+│   ├── infrastructure/  # Data access (moduleData, lessonData)
+│   └── interfaces/      # React components and UI
+└── server/
+    └── src/database/seeds/   # Seed data for modules and lessons
+```
+- The backend is split into routes, database access, and seeds. See [BACKEND.md](BACKEND.md) for the module-to-lesson shape.
 
-## Prerequisites
+## System Architecture
 
-Before you start, make sure you have:
+| Part | Tech | Hosted |
+|---|---|---|
+| Frontend | React + Vite | `localhost:5173` in dev [production host] |
+| API | Node.js + Express | `localhost:5050` in dev [production host] |
+| Database | MongoDB (Atlas) | MongoDB Atlas |
 
-- Git
-- Node.js 18+ recommended
-- npm
-- A MongoDB Atlas connection string or a local MongoDB instance
+The React client calls the Express API (Vite proxies `/record` to port 5050 in dev). The API reads and writes MongoDB using `ATLAS_URI`.
 
-## 1) Clone your fork or the main repo, and set up remotes
+## Installation
+
+**Prerequisites:** Git, Node.js 18+, npm, and a MongoDB Atlas connection string (or local MongoDB).
 
 ```bash
 git clone https://github.com/issixe/call-stack.git
 cd call-stack
-```
 
-## 2) Install dependencies
+# install dependencies
+cd mern/client && npm install
+cd ../server && npm install
 
-This is a Node project, so `npm install` reads the dependencies from each app's `package.json` automatically. 
-
-Run this in each app folder:
-
-```bash
-cd mern/client
-npm install
-
-cd ../server
-npm install
-```
-
-This installs the dependencies declared in each package automatically, including React/Vite for the frontend and Express/MongoDB for the backend.
-
-## 3) Configure environment variables
-
-This project expects the server to have access to these environment variables:
-
-- `ATLAS_URI` - your MongoDB connection string
-- `PORT` - the port for the Express API (default is `5050`)
-
-There is a template file at [.env.example](.env.example). You can copy it to `config.env` and then point Node at that exact file when starting the server.
-
-```bash
+# configure environment
+cd ../..
 cp .env.example mern/server/config.env
 ```
 
-Then update the copied file with your real values:
+Edit `mern/server/config.env`:
 
 ```env
 ATLAS_URI=mongodb+srv://<username>:<password>@<cluster>.<projectId>.mongodb.net/employees?retryWrites=true&w=majority
 PORT=5050
 ```
 
-The app reads these values from `process.env`, and Node can load them automatically when the server starts with the env-file flag.
-
-## 4) Start the backend
-
-From the server folder:
+**Run the backend** (http://localhost:5050):
 
 ```bash
 cd mern/server
 node --env-file=config.env server.js
 ```
 
-The API will run on:
-
-```bash
-http://localhost:5050
-```
-
-## 5) Start the frontend
-
-Open a new terminal and run:
+**Run the frontend** in a new terminal (http://localhost:5173):
 
 ```bash
 cd mern/client
 npm run dev
 ```
 
-The frontend will usually open on:
+**Seed example content** (clears existing `modules` and `lessons` in `bear_db`):
 
 ```bash
-http://localhost:5173
-```
-
-The Vite config proxies `/record` requests to the backend at `localhost:5050`, so the UI can talk to the API during development.
-
-## 6) Verify the app is working
-
-- Open the client in the browser at `http://localhost:5173`
-- Confirm the API responds at `http://localhost:5050/record`
-- Make sure your MongoDB database is reachable and the connection string is valid
-
-## Seed example training content
-
-From `mern/server`, run:
-
-```bash
+cd mern/server
 npm run seed
 ```
 
-This loads the module and lesson examples from `src/database/seeds/seedData.js`
-into the `bear_db` database. **The seeder clears the existing `modules` and
-`lessons` collections before inserting the examples.** See [BACKEND.md](BACKEND.md)
-for the module-to-lesson reference shape.
+**Troubleshooting:** if MongoDB won't connect, check `ATLAS_URI` and make sure your IP is allowed in Atlas.
 
-## Common troubleshooting
+### Agent
+1. Open the app and view the list of available modules and custom lessons on the homepage.
+2. Select a module to see its lessons.
+3. Work through a lesson and get instant feedback with a scoring percentage, and streak.
 
-### MongoDB connection errors
+### Admin
+Go to `http://localhost:5173/admin` (same frontend, `/admin` route) to:
+- **Find the worst conversations:** upload a JSON file of conversations and the app shows the 3 worst ones.
+- **Create a custom lesson:** fill in the lesson details and it appears on the homepage for agents.
+- View the employee dashboard and leaderboard.
 
-- Double-check `ATLAS_URI`
-- Make sure your IP address is allowed in MongoDB Atlas if you are using Atlas
-- Confirm the database name in the URI is correct
+## Team
 
-### Port issues
-
-- If `PORT` is changed, update any local references accordingly
-- The default backend port is `5050`
-
-## Team workflow
-
-1. Pull the latest changes
-2. Run `npm install` in both app folders
-3. Update your local `mern/server/config.env`
-4. Start the server with `node --env-file=config.env server.js`
-5. Start the client with `npm run dev`
-6. Verify functionality before committing changes
+- **Bianca Zhao**: [role, one line]
+- **Isabel Liu**: [role, one line]
+- **Jenny Bian**: [role, one line]
+- **Norah Liu**: [role, one line]
+- **Raymond Wu**: [role, one line]
