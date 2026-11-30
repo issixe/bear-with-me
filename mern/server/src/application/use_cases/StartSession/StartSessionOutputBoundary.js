@@ -1,4 +1,4 @@
-// 1. Receive the agent ID and selected lesson ID.
+// 1. Receive the user ID and selected lesson ID.
 // 2. Load the lesson and check that it exists.
 // 3. Use domain logic to create a session with:
 //    - cScore: 0
@@ -11,11 +11,11 @@
 //    and available answer options without their scores.
 
 export class StartSessionOutputBoundary {
-  async prespareSuccessView(outputData) {
-    throw new Error("prepareSuccessView not implemented");
-  }
+    async prepareSuccessView(_outputData) {
+        throw new Error("prepareSuccessView not implemented");
+    }
 
-  async prepareFailView(msg) {
-    throw new Error("prepareFailView not implemented");
-  }
+    async prepareFailView(_msg) {
+        throw new Error("prepareFailView not implemented");
+    }
 }

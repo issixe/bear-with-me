@@ -1,6 +1,8 @@
 export class CompleteLessonInputData {
-  constructor(agentId, sessionId) {
-    this.agentId = agentId;
-    this.sessionId = sessionId;
-  }
+    constructor({ userId, sessionId, username, sessionScore }) {
+        this.userId = userId;
+        this.sessionId = sessionId;
+        this.username = username;
+        this.sessionScore = sessionScore;
+    }
 }

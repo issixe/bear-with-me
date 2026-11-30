@@ -1,69 +1,149 @@
 import { useEffect, useRef, useState } from "react";
-import { exampleModules, exampleLessons } from "../../../../server/src/database/seeds/seedData.js";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import pip from "../../assets/pip/thumbs-up.png";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { useCurrentUser } from "../hooks/useUsers";
+import { useServices } from "../context/ServicesContext";
+import { useLessons } from "../hooks/useLessons";
 import { useOpenLesson } from "../hooks/useSessions";
+import { useCurrentUser } from "../hooks/useUsers";
+import ModuleComplete from "./ModuleComplete";
 
 const Learn = () => {
-  const [params] = useSearchParams();
   const location = useLocation();
   const session = location.state?.session ?? null;
 
-  const id = params.get("lesson") ?? "double_billing";
-  const lesson = exampleLessons.find((item) => item.lesson_id === id);
-
-  if (!lesson) {
-    return <main className="p-6">Lesson not found. <Link to="/" className="underline">Back home</Link></main>;
-  }
-
-  return <Lesson key={session?.sessionId ?? id} lesson={lesson} session={session} />;
+  if (!session) return <Navigate to="/" replace />;
+  return <Lesson key={session.sessionId} session={session} />;
 };
 
-const MOOD_TENSION = { angry: 70, frustrated: 50, calm: 20 };
-
-function Lesson({ lesson, session }) {
-  const module = exampleModules.find((item) => item.lessons.includes(lesson.lesson_id));
-  const [stageId, setStageId] = useState(session?.stage ?? lesson.starting_stage);
-  const [tension, setTension] = useState(MOOD_TENSION[session?.customerMood] ?? 70);
-  const [history, setHistory] = useState([]);
-  const [complete, setComplete] = useState(false);
-  const latest = useRef(null);
-  const stage = lesson.stages[stageId];
-  const progress = Math.round(history.length / Object.keys(lesson.stages).length * 100);
-  const isFirstRound = history.length === 0 && session !== null;
-
+function Lesson({ session }) {
+  const { lessons: moduleLessons } = useLessons(session.moduleId);
+  const currentIndex = moduleLessons.findIndex(
+    (item) => item.id === session.lessonId,
+  );
+  const nextLessonId =
+    currentIndex >= 0 ? moduleLessons[currentIndex + 1]?.id : null;
+  const { sessionService } = useServices();
   const { user } = useCurrentUser();
   const { openLesson, opening, error: startError } = useOpenLesson(user?.id);
 
-  const mood = isFirstRound
-    ? session.customerMood
-    : tension > 65 ? "angry" : tension > 35 ? "frustrated" : "calm";
+  // StartSession currently returns stage/options.
+  // SubmitAnswer returns stageId/answerOptions.
+  const [sessionProgress, setSessionProgress] = useState(() =>
+    session
+      ? {
+          ...session,
+          stageId: session.stageId ?? session.stage,
+          answerOptions: session.answerOptions ?? session.options ?? [],
+          isFinished: session.isFinished ?? false,
+        }
+      : null,
+  );
 
-  const customer = isFirstRound
-    ? session.customerResponse
-    : stage["customer responses"][mood];
+  const [history, setHistory] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
 
-  const options = isFirstRound
-    ? session.options
-    : Object.entries(stage.answers).map(([answerId, a]) => ({ answerId, text: a.text }));
+  const [savingCompletion, setSavingCompletion] = useState(false);
+  const [completionError, setCompletionError] = useState(null);
+  const [completionSaved, setCompletionSaved] = useState(false);
+  const completionSavingRef = useRef(false);
+  const submittingRef = useRef(false);
+  const latest = useRef(null);
+
+  const stageId = sessionProgress?.stageId;
+  const mood = sessionProgress?.customerMood;
+  const customer = sessionProgress?.customerResponse ?? "";
+  const options = sessionProgress?.answerOptions ?? [];
+  const complete = sessionProgress?.isFinished ?? false;
+  const pipWords = sessionProgress?.pipWords;
+
+  // Visual indicator based on the mood returned by the backend.
+  const cScore = sessionProgress?.cScore ?? 0;
+  const maxScore = session.stageCount * 100;
+
+  const progress = Math.round((history.length / session.stageCount) * 100);
 
   useEffect(() => {
-    if (history.length) latest.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (history.length)
+      latest.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [history.length]);
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
-  function choose(answerId) {
-    const answer = stage.answers[answerId];
-    const score =
-    Object.values(answer.scores).reduce((sum, v) => sum + v, 0) /
-    Object.keys(answer.scores).length;
+  async function saveCompletion(score) {
+    if (completionSavingRef.current || completionSaved) return;
+    if (!session.sessionId || !user?.id) {
+      setCompletionError(
+        new Error("Open this lesson from the homepage to save your score."),
+      );
+      return;
+    }
+    completionSavingRef.current = true;
+    setSavingCompletion(true);
+    setCompletionError(null);
+    try {
+      await sessionService.complete({
+        sessionId: session.sessionId,
+        userId: user.id,
+        username: user.name,
+        sessionScore: score,
+      });
+      setCompletionSaved(true);
+    } catch (error) {
+      setCompletionError(error);
+    } finally {
+      completionSavingRef.current = false;
+      setSavingCompletion(false);
+    }
+  }
 
-    setHistory([...history, { stageId, customer, mood, answer: answer.text }]);
-    setTension(Math.max(0, Math.min(100, tension + (score >= 75 ? -25 : score >= 40 ? 5 : 20))));
-    if (stage.next_stage === null) setComplete(true);
-    else setStageId(stage.next_stage);
+  async function choose(answerId) {
+    if (submittingRef.current || complete) return;
+
+    if (!sessionProgress?.sessionId || !user?.id || !session.moduleId) {
+      setSubmitError("Open the lesson from the module list first.");
+      return;
+    }
+
+    const selectedAnswer = options.find(
+      (option) => option.answerId === answerId,
+    );
+
+    if (!selectedAnswer) return;
+
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const result = await sessionService.submitAnswer({
+        sessionId: sessionProgress.sessionId,
+        userId: user.id,
+        moduleId: session.moduleId,
+        stageId,
+        answerId,
+      });
+
+      setHistory((previous) => [
+        ...previous,
+        {
+          stageId,
+          customer,
+          mood,
+          answer: selectedAnswer.text,
+          score: result.earnedScore,
+        },
+      ]);
+
+      // The backend supplies the next stage, mood, and options.
+      setSessionProgress(result);
+      if (result.isFinished) await saveCompletion(result.cScore);
+    } catch (error) {
+      setSubmitError(error.message || "Could not submit your answer.");
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
   }
 
   function speak(text) {
@@ -74,15 +154,30 @@ function Lesson({ lesson, session }) {
   function customerMessage(text, customerMood) {
     return (
       <div className="flex items-start gap-3">
-        <span className="text-3xl" role="img" aria-label={`${customerMood} customer`}>
-          {customerMood === "angry" ? "😠" : customerMood === "frustrated" ? "😐" : "🙂"}
+        <span
+          className="text-3xl"
+          role="img"
+          aria-label={`${customerMood} customer`}
+        >
+          {customerMood === "angry"
+            ? "😠"
+            : customerMood === "frustrated"
+              ? "😐"
+              : "🙂"}
         </span>
         <div className="min-w-0 flex-1 rounded-2xl border border-stone-200 bg-white p-4">
           <p className="mb-2 text-sm font-bold">Customer</p>
           <p>{text}</p>
         </div>
         {"speechSynthesis" in window && (
-          <button type="button" onClick={() => speak(text)} aria-label="Read customer message aloud" className="rounded-full border border-stone-300 p-2 hover:bg-white">🔊</button>
+          <button
+            type="button"
+            onClick={() => speak(text)}
+            aria-label="Read customer message aloud"
+            className="rounded-full border border-stone-300 p-2 hover:bg-white"
+          >
+            🔊
+          </button>
         )}
       </div>
     );
@@ -90,49 +185,63 @@ function Lesson({ lesson, session }) {
 
   return (
     <main className="mx-auto min-h-screen max-w-6xl text-[#24413B] md:flex">
-      <aside className="border-b border-stone-200 bg-white p-4 md:sticky md:top-6 md:max-h-[calc(100dvh-3rem)] md:w-56 md:shrink-0 md:self-start md:overflow-y-auto md:border-r md:border-b-0">
-        <Link to="/" className="font-bold hover:underline">← My Progress</Link>
-        <p className="mt-6 mb-3 font-bold">{module?.title}</p>
-        <nav aria-label="Module lessons" className="flex gap-2 overflow-x-auto md:flex-col">
-          {module?.lessons.map((id) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => openLesson(id)}
-            disabled={opening}
-            aria-current={id === lesson.lesson_id ? "page" : undefined}
-            className={`min-w-40 shrink-0 rounded-lg p-3 text-left text-sm md:min-w-0 disabled:cursor-wait disabled:opacity-60 ${
-              id === lesson.lesson_id
-                ? "bg-[var(--selection)] font-bold text-[var(--selection-text)]"
-                : "hover:bg-stone-100"
-            }`}
-          >
-            {exampleLessons.find((item) => item.lesson_id === id)?.title}
-          </button>
-        ))}
-        </nav>
-        <img src={pip} alt="Pip cheering you on" className="mx-auto mt-8 hidden w-32 md:block" />
-        {startError && (
-          <p role="alert" className="mt-2 text-sm text-red-700">
-            Couldn't start that lesson. Try again.
-          </p>
-        )}
-      </aside>
-
       <section className="min-w-0 flex-1 bg-[var(--background)]">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 bg-white p-5">
-          <h1 className="text-xl font-extrabold">{lesson.title}</h1>
+          <h1 className="text-xl font-extrabold">{session.title}</h1>
           <div className="flex items-center gap-2 text-sm">
-            <label htmlFor="tension">Tension {tension}%</label>
-            <meter id="tension" min="0" max="100" low="35" high="65" optimum="0" value={tension} className="w-28">{tension}%</meter>
+            <label htmlFor="score">
+              Customer Satisfaction Score: {cScore.toFixed(0)} points
+            </label>
+            <meter
+              id="score"
+              min={0}
+              max={maxScore}
+              value={cScore}
+              className="h-3 w-28"
+            >
+              {cScore.toFixed(0)} / {maxScore}
+            </meter>
           </div>
           <div className="w-full text-sm">
-            <label htmlFor="lesson-progress">Lesson progress: {progress}%</label>
-            <progress id="lesson-progress" max="100" value={progress} className="mt-1 block h-2 w-full accent-[#287F6E]">{progress}%</progress>
+            <label htmlFor="lesson-progress">
+              Lesson progress: {progress}%
+            </label>
+            <progress
+              id="lesson-progress"
+              max="100"
+              value={progress}
+              className="mt-1 block h-2 w-full accent-[#287F6E]"
+            >
+              {progress}%
+            </progress>
           </div>
         </header>
 
         <div className="space-y-6 p-4 md:p-6">
+          {savingCompletion && <p role="status">Saving your score...</p>}
+          {completionError && (
+            <div className="flex items-center gap-3">
+              <p role="alert" className="text-red-700">
+                {completionError.message || "Could not save your score."}
+              </p>
+              <button
+                type="button"
+                onClick={() => void saveCompletion(cScore)}
+                disabled={savingCompletion}
+                className="font-bold underline"
+              >
+                Retry saving score
+              </button>
+            </div>
+          )}
+          {(submitError || startError) && (
+            <p role="alert" className="text-red-700">
+              {submitError || startError.message}
+            </p>
+          )}
+          <Link to="/" className="font-bold hover:underline">
+            ← My Progress
+          </Link>
           {history.map((turn) => (
             <div key={turn.stageId} className="space-y-4">
               {customerMessage(turn.customer, turn.mood)}
@@ -143,13 +252,30 @@ function Lesson({ lesson, session }) {
             </div>
           ))}
           <div ref={latest} aria-live="polite">
-            {complete ? (
-              <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center">
-                <h2 className="text-2xl font-bold">Lesson complete!</h2>
-                <p className="my-3">You finished all {history.length} stages. Final customer tension: {tension}%.</p>
-                <p className="mb-4 text-sm text-stone-500">This is a sample lesson. Progress is not saved yet.</p>
-                <Link to="/" className="inline-block rounded-lg bg-[#287F6E] px-4 py-2 text-white">Back to modules</Link>
+            {typeof pipWords === "string" && pipWords.trim() && (
+              <div className="mb-6 flex items-center gap-3">
+                <img
+                  src={pip}
+                  alt=""
+                  className="h-16 w-16 shrink-0 object-contain"
+                />
+                <div className="min-w-0 rounded-2xl border border-[#287F6E] bg-white p-4">
+                  <p className="mb-1 text-sm font-bold">Pip</p>
+                  <p className="whitespace-pre-line">{pipWords}</p>
+                </div>
               </div>
+            )}
+            {complete ? (
+              <ModuleComplete
+                lessonTitle={session.title}
+                moduleTitle={session.moduleTitle}
+                scores={history.map((turn) => turn.score)}
+                cScore={cScore}
+                onContinue={
+                  nextLessonId ? () => openLesson(nextLessonId) : null
+                }
+                opening={opening || savingCompletion || !completionSaved}
+              />
             ) : (
               <div className="space-y-4">
                 {customerMessage(customer, mood)}
@@ -157,15 +283,16 @@ function Lesson({ lesson, session }) {
                   <legend className="px-2 font-bold">Your response</legend>
                   <div className="space-y-3">
                     {options.map((option) => (
-                    <button
-                      key={option.answerId}
-                      type="button"
-                      onClick={() => choose(option.answerId)}
-                      className="w-full rounded-xl border border-stone-200 p-3 text-left hover:border-[#287F6E] hover:bg-[var(--selection)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#287F6E]"
-                    >
-                      {option.text}
-                    </button>
-                  ))}
+                      <button
+                        key={option.answerId}
+                        type="button"
+                        onClick={() => choose(option.answerId)}
+                        disabled={submitting || savingCompletion || complete}
+                        className="w-full rounded-xl border border-stone-200 p-3 text-left hover:border-[#287F6E] hover:bg-[var(--selection)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#287F6E]"
+                      >
+                        {option.text}
+                      </button>
+                    ))}
                   </div>
                 </fieldset>
               </div>

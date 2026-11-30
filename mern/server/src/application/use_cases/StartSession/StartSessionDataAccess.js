@@ -1,4 +1,4 @@
-// 1. Receive the agent ID and selected lesson ID.
+// 1. Receive the user ID and selected lesson ID.
 // 2. Load the lesson and check that it exists.
 // 3. Use domain logic to create a session with:
 //    - cScore: 0
@@ -11,15 +11,19 @@
 //    and available answer options without their scores.
 
 export class StartSessionDataAccess {
-  async getUserById(agentId) {
-    throw new Error("getUserById not implemented");
-  }
+    async getUserById(_userId) {
+        throw new Error("getUserById not implemented");
+    }
 
-  async getLessonById(lessonId) {
-    throw new Error("getLessonById not implemented");
-  }
+    async getLessonById(_lessonId) {
+        throw new Error("getLessonById not implemented");
+    }
 
-  async saveNewSession(session) {
-    throw new Error("saveNewSession not implemented");
-  }
+    async saveNewSession(_session) {
+        throw new Error("saveNewSession not implemented");
+    }
+
+    async findModuleForLesson(_lessonId) {
+        throw new Error("findModuleForLesson not implemented");
+    }
 }

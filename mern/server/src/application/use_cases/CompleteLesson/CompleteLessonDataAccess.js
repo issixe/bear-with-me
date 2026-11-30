@@ -1,19 +1,19 @@
 // need to get the id and actual item to write
 
 export class CompleteLessonDataAccess {
-    async findSessionById(sessionId) {
-        throw new Error('findSessionById not implemented');
+    async findSessionById(_sessionId) {
+        throw new Error("findSessionById not implemented");
     }
 
-    async findAgentById(agentId) {
-        throw new Error('findAgentById not implemented');
+    async findOrCreateUser(_userId, _username) {
+        throw new Error("findOrCreateUser not implemented");
     }
 
-    async updateSession(session){
-        throw new Error('updateSession not implemented');
+    async updateSession(_session) {
+        throw new Error("updateSession not implemented");
     }
 
-    async updateAgent(agent){
-        throw new Error('updateAgent not implemented');
+    async updateUser(_user) {
+        throw new Error("updateUser not implemented");
     }
 }
