@@ -20,3 +20,21 @@ body {
     color: #24413B;
     font-family: var(--font-sans);
 }
+
+.lesson-progress {
+    appearance: none;
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: #e7e5e4;
+}
+
+.lesson-progress::-webkit-progress-bar {
+    border-radius: 9999px;
+    background-color: #e7e5e4;
+}
+
+.lesson-progress::-webkit-progress-value,
+.lesson-progress::-moz-progress-bar {
+    border-radius: 9999px;
+    background-color: #287f6e;
+}

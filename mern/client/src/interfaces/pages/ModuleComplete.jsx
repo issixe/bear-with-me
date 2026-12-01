@@ -52,7 +52,7 @@ export default function ModuleComplete() {
           <p className="text-stone-600">
             {[moduleTitle, lessonTitle].filter(Boolean).join(" · ")}
           </p>
-          <div className="rounded-2xl bg-white p-4">
+          <div className="rounded-2xl border border-stone-200 bg-white p-4">
             <p className="font-bold">Customer satisfaction</p>
             <p className="text-2xl font-bold">{cScore.toFixed(0)} points</p>
             <p>Average answer score: {satisfaction}%</p>
@@ -60,7 +60,7 @@ export default function ModuleComplete() {
         </div>
 
         <div className="space-y-3">
-          <div className="rounded-2xl bg-[var(--streak-light)] p-4">
+          <div className="rounded-2xl border border-stone-200 bg-[var(--streak-light)] p-4">
             <h2 className="font-bold">{streakDays}-day streak maintained!</h2>
             <div className="mt-2 flex gap-2">
               {Array.from({ length: totalDays }, (_, index) => {
@@ -81,7 +81,7 @@ export default function ModuleComplete() {
               })}
             </div>
           </div>
-          <div className="rounded-2xl bg-white p-4">
+          <div className="rounded-2xl border border-stone-200 bg-white p-4">
             <h2 className="font-bold">Remember</h2>
             <p className="text-stone-600">
               Acknowledge the customer’s concern, without disregarding their

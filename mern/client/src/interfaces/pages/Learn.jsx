@@ -61,7 +61,6 @@ function Lesson({ session }) {
 
   // Visual indicator based on the mood returned by the backend.
   const cScore = sessionProgress?.cScore ?? 0;
-  const maxScore = session.stageCount * 100;
 
   const progress = Math.round((history.length / session.stageCount) * 100);
 
@@ -250,20 +249,6 @@ function Lesson({ session }) {
       <section className="min-w-0 flex-1 bg-[var(--background)]">
         <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 bg-white p-5">
           <h1 className="text-xl font-extrabold">{session.title}</h1>
-          <div className="flex items-center gap-2 text-sm">
-            <label htmlFor="score">
-              Customer Satisfaction Score: {cScore.toFixed(0)} points
-            </label>
-            <meter
-              id="score"
-              min={0}
-              max={maxScore}
-              value={cScore}
-              className="h-3 w-28"
-            >
-              {cScore.toFixed(0)} / {maxScore}
-            </meter>
-          </div>
           <div className="w-full text-sm">
             <label htmlFor="lesson-progress">
               Lesson progress: {progress}%
@@ -272,7 +257,7 @@ function Lesson({ session }) {
               id="lesson-progress"
               max="100"
               value={progress}
-              className="mt-1 block h-2 w-full accent-[#287F6E]"
+              className="lesson-progress mt-1 block h-2 w-full"
             >
               {progress}%
             </progress>
