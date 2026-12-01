@@ -37,7 +37,7 @@ export default function Admin() {
 
   return (
     <main className="flex min-h-dvh w-full bg-[var(--background)] text-[#24413B]">
-      <aside className="sticky top-0 min-h-dvh w-48 shrink-0 self-start border-r border-stone-200 bg-[var(--background)] p-4">
+      <aside className="sticky top-0 min-h-dvh w-48 shrink-0 self-start border-r border-stone-200 bg-white p-4">
         <nav className="flex flex-col gap-2">
           {tabs.map((label) => (
             <button
@@ -62,7 +62,7 @@ export default function Admin() {
           <div
             className={
               isHomepage
-                ? "grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]"
+                ? "grid grid-cols-1 items-start gap-6 lg:grid-cols-2"
                 : "hidden"
             }
           >
@@ -71,29 +71,31 @@ export default function Admin() {
               className="rounded-2xl border border-stone-200 bg-white p-5"
             >
               <h2 className="mb-3 text-xl font-extrabold">Employee Overview</h2>
-              <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+              <ul className="max-h-[280px] divide-y divide-stone-100 overflow-y-auto border-t border-stone-200">
                 {sampleEmployees.map(({ name, streak, avatarColor }) => (
                   <li
                     key={name}
-                    className="flex items-center gap-2 text-sm text-[#242824]"
+                    className="grid min-h-14 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2"
                   >
                     <span
-                      className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold text-[#24413B] ${avatarColor}`}
+                      className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold text-[#24413B] ${avatarColor}`}
                     >
                       {name[0]}
                     </span>
+                    <span className="min-w-0 break-words text-lg font-bold text-[#333]">
+                      {name}
+                    </span>
                     <span
-                      className="flex items-center gap-0.5 font-bold text-[var(--streak-dark)]"
+                      className="flex items-center gap-1 whitespace-nowrap text-lg font-normal text-stone-500"
                       title={`${streak}-day streak`}
                     >
                       <img
                         src={streakIcon}
                         alt=""
-                        className="size-4 object-contain"
+                        className="size-5 object-contain"
                       />
                       {streak}
                     </span>
-                    {name}
                   </li>
                 ))}
               </ul>
