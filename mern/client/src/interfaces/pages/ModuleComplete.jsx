@@ -1,19 +1,35 @@
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import pipCelebrate from "../../assets/pip/celebrate.png";
 import streakIcon from "../../assets/streak.png";
+import { useOpenLesson } from "../hooks/useSessions";
+import { useCurrentUser } from "../hooks/useUsers";
 
 const totalDays = 7;
 
-//Lesson passed these in when it was completed
-export default function ModuleComplete({
-  lessonTitle,
-  moduleTitle,
-  onContinue,
-  opening = false,
-  scores = [],
-  cScore = 0,
-  streakDays = 0,
-}) {
+export default function ModuleComplete() {
+  const { state } = useLocation();
+  const { user, loading: userLoading, error: userError } = useCurrentUser();
+  const {
+    openLesson,
+    opening,
+    error: startError,
+  } = useOpenLesson(user?.id);
+
+  if (!state) return <Navigate to="/" replace />;
+
+  const {
+    lessonTitle,
+    moduleTitle,
+    scores = [],
+    cScore = 0,
+    streakDays = 0,
+    nextLessonId,
+  } = state;
+  const onContinue = nextLessonId
+    ? () => openLesson(nextLessonId)
+    : null;
+  const openingNextLesson = opening || userLoading || !user?.id;
+
   //To display the satisfaction score
   const satisfaction = Math.round(
     scores.length
@@ -75,14 +91,24 @@ export default function ModuleComplete({
         </div>
 
         <div className="mt-8 grid gap-3 text-center">
+          {userError && (
+            <p role="alert" className="text-sm text-red-700">
+              {userError.message || "Could not load your profile."}
+            </p>
+          )}
+          {startError && (
+            <p role="alert" className="text-sm text-red-700">
+              {startError.message || "Could not open the next lesson."}
+            </p>
+          )}
           {onContinue ? (
             <button
               type="button"
               onClick={onContinue}
-              disabled={opening}
+              disabled={openingNextLesson}
               className="rounded-xl bg-[#267a6b] p-3 font-bold text-white"
             >
-              {opening ? "Opening..." : "Continue learning →"}
+              {openingNextLesson ? "Opening..." : "Continue learning →"}
             </button>
           ) : (
             <Link

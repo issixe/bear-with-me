@@ -3,7 +3,7 @@ import AppSidebar from "./interfaces/components/layout/AppSidebar";
 
 const App = () => {
   const { pathname } = useLocation();
-  const showSidebar = !["/learn", "/module-complete"].includes(pathname);
+  const showSidebar = pathname !== "/learn";
   const contentClassName =
     pathname === "/learn"
       ? "min-w-0 flex-1"

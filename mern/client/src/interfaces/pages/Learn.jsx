@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import pip from "../../assets/pip/thumbs-up.png";
 import speakerIcon from "../../assets/speaker.png";
 import { useServices } from "../context/ServicesContext";
 import { useLessons } from "../hooks/useLessons";
 import { useOpenLesson } from "../hooks/useSessions";
 import { useCurrentUser } from "../hooks/useUsers";
-import ModuleComplete from "./ModuleComplete";
 
 const Learn = () => {
   const location = useLocation();
@@ -25,6 +24,7 @@ function Lesson({ session }) {
     currentIndex >= 0 ? moduleLessons[currentIndex + 1]?.id : null;
   const { sessionService } = useServices();
   const { user } = useCurrentUser();
+  const navigate = useNavigate();
   const { openLesson, opening, error: startError } = useOpenLesson(user?.id);
 
   // StartSession currently returns stage/options.
@@ -152,6 +152,19 @@ function Lesson({ session }) {
   function speak(text) {
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+  }
+
+  function showCompletion() {
+    navigate("/module-complete", {
+      state: {
+        lessonTitle: session.title,
+        moduleTitle: session.moduleTitle,
+        scores: history.map((turn) => turn.score),
+        cScore,
+        streakDays: completionStreak ?? user?.streak ?? 0,
+        nextLessonId,
+      },
+    });
   }
 
   function customerMessage(text, customerMood) {
@@ -312,17 +325,14 @@ function Lesson({ session }) {
               </div>
             )}
             {complete ? (
-              <ModuleComplete
-                lessonTitle={session.title}
-                moduleTitle={session.moduleTitle}
-                scores={history.map((turn) => turn.score)}
-                cScore={cScore}
-                streakDays={completionStreak ?? user?.streak ?? 0}
-                onContinue={
-                  nextLessonId ? () => openLesson(nextLessonId) : null
-                }
-                opening={opening || savingCompletion || !completionSaved}
-              />
+              <button
+                type="button"
+                onClick={showCompletion}
+                disabled={savingCompletion || !completionSaved}
+                className="w-full rounded-xl bg-[#267a6b] p-3 font-bold text-white disabled:cursor-wait disabled:opacity-60"
+              >
+                Complete
+              </button>
             ) : (
               <div className="space-y-4">
                 {customerMessage(customer, mood)}
