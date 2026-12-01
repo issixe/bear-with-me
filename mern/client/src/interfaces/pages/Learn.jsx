@@ -184,7 +184,7 @@ function Lesson({ session }) {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-6xl text-[#24413B] md:flex">
+    <main className="mx-auto min-h-screen max-w-6xl bg-[var(--background)] text-[#24413B] md:flex">
       <section className="min-w-0 flex-1 bg-[var(--background)]">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 bg-white p-5">
           <h1 className="text-xl font-extrabold">{session.title}</h1>

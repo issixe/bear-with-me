@@ -6,7 +6,7 @@ import Admin from "./interfaces/pages/Admin";
 import Home from "./interfaces/pages/Home";
 import Learn from "./interfaces/pages/Learn";
 import ModuleComplete from "./interfaces/pages/ModuleComplete";
-import "./styles/index.css";
+import "./index.css";
 import { ServicesProvider } from "./interfaces/context/ServicesContext";
 
 const router = createBrowserRouter([

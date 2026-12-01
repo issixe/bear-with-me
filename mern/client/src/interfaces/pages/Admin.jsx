@@ -1,5 +1,6 @@
 import { useState } from "react";
 import streakIcon from "../../assets/streakIcon.png";
+import LeaderboardRows from "../components/ui/LeaderboardRows";
 import { useAddLesson } from "../hooks/useAddLesson";
 import { useLeaderboard } from "../hooks/useLeaderboard";
 
@@ -14,11 +15,6 @@ const sampleEmployees = [
   { name: "Dorian", streak: 1, avatarColor: "bg-[#e6daf8]" },
 ];
 
-const employeeAvatarColors = new Map(
-  sampleEmployees.map(({ name, avatarColor }) => [name, avatarColor]),
-);
-
-const rankColors = ["text-[#956000]", "text-[#62685f]", "text-[#925d36]"];
 const tabs = ["Homepage", "Settings", "Profile"];
 
 const fileInputs = [
@@ -40,8 +36,8 @@ export default function Admin() {
   }
 
   return (
-    <main className="flex min-h-dvh w-full text-[#24413B]">
-      <aside className="sticky top-0 min-h-dvh w-48 shrink-0 self-start border-r border-stone-200 bg-white p-4">
+    <main className="flex min-h-dvh w-full bg-[var(--background)] text-[#24413B]">
+      <aside className="sticky top-0 min-h-dvh w-48 shrink-0 self-start border-r border-stone-200 bg-[var(--background)] p-4">
         <nav className="flex flex-col gap-2">
           {tabs.map((label) => (
             <button
@@ -61,16 +57,19 @@ export default function Admin() {
       </aside>
 
       <div className="min-w-0 flex-1 bg-[var(--background)]">
-        <div className="mx-auto max-w-3xl px-10 py-8">
+        <div className="mx-auto max-w-5xl px-6 py-8 lg:px-10">
           <h1 className="mb-8 text-3xl font-extrabold">Admin Page</h1>
           <div
             className={
               isHomepage
-                ? "grid items-start gap-6 grid-cols-[minmax(0,1fr)_220px]"
+                ? "grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px]"
                 : "hidden"
             }
           >
-            <section id="employee-overview">
+            <section
+              id="employee-overview"
+              className="rounded-2xl border border-stone-200 bg-white p-5"
+            >
               <h2 className="mb-3 text-xl font-extrabold">Employee Overview</h2>
               <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5">
                 {sampleEmployees.map(({ name, streak, avatarColor }) => (
@@ -100,49 +99,23 @@ export default function Admin() {
               </ul>
             </section>
 
-            <section>
+            <section className="rounded-2xl border border-stone-200 bg-white p-5">
               <h2 className="mb-3 text-xl font-extrabold">Leaderboard</h2>
               {loading ? (
-                <p className="rounded-lg bg-[#e2e6dc] px-4 py-2.5 text-sm">
+                <p className="px-4 py-2.5 text-sm">
                   Loading leaderboard...
                 </p>
               ) : error ? (
                 <p
-                  className="rounded-lg bg-[#e2e6dc] px-4 py-2.5 text-sm text-red-700"
+                  className="px-4 py-2.5 text-sm text-red-700"
                   role="alert"
                 >
                   {error.message || "Could not load leaderboard"}
                 </p>
               ) : entries.length ? (
-                <ol className="space-y-2 rounded-lg bg-[#e2e6dc] px-4 py-2.5">
-                  {entries.map(
-                    ({ userId, username, totalPoints, rank }, index) => (
-                      <li
-                        key={userId}
-                        className="flex items-center gap-2 text-xs text-[#242824]"
-                      >
-                        <span
-                          className={`w-3 shrink-0 font-bold ${rankColors[index] ?? "text-[#287f6e]"}`}
-                        >
-                          {rank ?? index + 1}
-                        </span>
-                        <span
-                          className={`grid size-7 shrink-0 place-items-center rounded-full font-bold text-[#24413B] ${employeeAvatarColors.get(username) ?? "bg-[var(--selection)]"}`}
-                        >
-                          {username[0]}
-                        </span>
-                        <span className="min-w-0 flex-1 break-words">
-                          {username}
-                        </span>
-                        <span className="shrink-0 font-semibold tabular-nums">
-                          {totalPoints} pts
-                        </span>
-                      </li>
-                    ),
-                  )}
-                </ol>
+                <LeaderboardRows entries={entries} />
               ) : (
-                <p className="rounded-lg bg-[#e2e6dc] px-4 py-2.5 text-sm">
+                <p className="px-4 py-2.5 text-sm">
                   No points recorded this week yet.
                 </p>
               )}

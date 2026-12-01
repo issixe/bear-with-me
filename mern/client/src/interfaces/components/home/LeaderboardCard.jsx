@@ -1,54 +1,22 @@
 import { useLeaderboard } from "../../hooks/useLeaderboard";
+import LeaderboardRows from "../ui/LeaderboardRows";
 
 const styles = {
   section: {
-    minWidth: "280px",
-    maxWidth: "340px",
+    width: "100%",
+    maxWidth: "480px",
   },
   heading: {
     margin: "0 0 14px",
     fontSize: "1.25rem",
     fontWeight: 700,
-    color: "#18221d",
+    color: "#000",
   },
   card: {
-    backgroundColor: "#e4e7e0",
+    backgroundColor: "#fff",
+    border: "1px solid #e7e5e4",
     borderRadius: "12px",
-    padding: "14px 18px",
-  },
-  list: {
-    listStyle: "none",
-    margin: 0,
-    padding: 0,
-    display: "flex",
-    flexDirection: "column",
-    gap: "14px",
-  },
-  row: {
-    display: "grid",
-    gridTemplateColumns: "20px 1fr auto",
-    alignItems: "center",
-    gap: "12px",
-  },
-  rank: {
-    fontSize: "0.9rem",
-    fontWeight: 600,
-    color: "#4f7a63",
-    textAlign: "center",
-  },
-  username: {
-    fontSize: "0.95rem",
-    fontWeight: 500,
-    color: "#2c3530",
     overflow: "hidden",
-    textOverflow: "ellipsis",
-    whiteSpace: "nowrap",
-  },
-  points: {
-    fontSize: "0.9rem",
-    fontWeight: 700,
-    color: "#18221d",
-    whiteSpace: "nowrap",
   },
   status: {
     margin: 0,
@@ -85,15 +53,7 @@ export function LeaderboardCard({ title = "Leaderboard", topCount = 4 }) {
         )}
 
         {!loading && !error && entries.length > 0 && (
-          <ul style={styles.list}>
-            {entries.map((entry, idx) => (
-              <li key={entry.userId} style={styles.row}>
-                <span style={styles.rank}>{entry.rank ?? idx + 1}</span>
-                <span style={styles.username}>{entry.username}</span>
-                <span style={styles.points}>{entry.totalPoints} pts</span>
-              </li>
-            ))}
-          </ul>
+          <LeaderboardRows entries={entries} />
         )}
       </div>
     </section>

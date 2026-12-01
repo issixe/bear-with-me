@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@import "@fontsource/nunito/latin-400.css";
+@import "@fontsource/nunito/latin-500.css";
+@import "@fontsource/nunito/latin-600.css";
+@import "@fontsource/nunito/latin-700.css";
+@import "@fontsource/nunito/latin-800.css";
+
+:root {
+    --background: #F8F8F2;
+    --streak-light: #FBE8D6;
+    --streak-dark: #B87543;
+    --selection: #E5F2E9;
+    --selection-text: #287F6E;
+    --font-sans: "Nunito", sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background-color: var(--background);
+    color: #24413B;
+    font-family: var(--font-sans);
+}
