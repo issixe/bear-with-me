@@ -46,6 +46,7 @@ function Lesson({ session }) {
   const [savingCompletion, setSavingCompletion] = useState(false);
   const [completionError, setCompletionError] = useState(null);
   const [completionSaved, setCompletionSaved] = useState(false);
+  const [completionStreak, setCompletionStreak] = useState(null);
   const completionSavingRef = useRef(false);
   const submittingRef = useRef(false);
   const latest = useRef(null);
@@ -82,12 +83,13 @@ function Lesson({ session }) {
     setSavingCompletion(true);
     setCompletionError(null);
     try {
-      await sessionService.complete({
+      const result = await sessionService.complete({
         sessionId: session.sessionId,
         userId: user.id,
         username: user.name,
         sessionScore: score,
       });
+      setCompletionStreak(result.streak);
       setCompletionSaved(true);
     } catch (error) {
       setCompletionError(error);
@@ -184,7 +186,37 @@ function Lesson({ session }) {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-6xl bg-[var(--background)] text-[#24413B] md:flex">
+    <main className="mx-auto flex min-h-screen max-w-6xl text-[#24413B]">
+      <aside className="sticky top-6 max-h-[calc(100dvh-3rem)] w-56 shrink-0 self-start overflow-y-auto border-r border-stone-200 bg-white p-4">
+        <Link to="/" className="text-lg font-bold hover:underline">
+          ← My Progress
+        </Link>
+        <p className="mt-6 mb-3 text-lg font-bold">{session.moduleTitle}</p>
+        <nav aria-label="Module lessons" className="flex flex-col gap-2">
+          {moduleLessons.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => openLesson(item.id)}
+              disabled={opening || submitting || savingCompletion}
+              aria-current={item.id === session.lessonId ? "page" : undefined}
+              className={`shrink-0 rounded-lg p-3 text-left text-base disabled:opacity-60 ${
+                item.id === session.lessonId
+                  ? "bg-[var(--selection)] font-bold text-[var(--selection-text)]"
+                  : "hover:bg-stone-100"
+              }`}
+            >
+              {item.title}
+            </button>
+          ))}
+        </nav>
+        <img src={pip} alt="" className="mx-auto mt-8 w-32" />
+        {startError && (
+          <p role="alert" className="mt-2 text-base text-red-700">
+            Couldn't start that lesson. Try again.
+          </p>
+        )}
+      </aside>
       <section className="min-w-0 flex-1 bg-[var(--background)]">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 bg-white p-5">
           <h1 className="text-xl font-extrabold">{session.title}</h1>
@@ -234,14 +266,11 @@ function Lesson({ session }) {
               </button>
             </div>
           )}
-          {(submitError || startError) && (
+          {submitError && (
             <p role="alert" className="text-red-700">
-              {submitError || startError.message}
+              {submitError}
             </p>
           )}
-          <Link to="/" className="font-bold hover:underline">
-            ← My Progress
-          </Link>
           {history.map((turn) => (
             <div key={turn.stageId} className="space-y-4">
               {customerMessage(turn.customer, turn.mood)}
@@ -271,6 +300,7 @@ function Lesson({ session }) {
                 moduleTitle={session.moduleTitle}
                 scores={history.map((turn) => turn.score)}
                 cScore={cScore}
+                streakDays={completionStreak ?? user?.streak ?? 0}
                 onContinue={
                   nextLessonId ? () => openLesson(nextLessonId) : null
                 }
