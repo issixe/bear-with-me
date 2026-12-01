@@ -6,13 +6,10 @@ import db from "../connection.js";
 
 export class MongoStartSessionDataAccess extends StartSessionDataAccess {
   async getUserById(userId) {
-    if (!ObjectId.isValid(userId)) {
-      return null;
-    }
-    const user = await db
-      .collection("users")
-      .findOne({ _id: new ObjectId(userId) });
-    if (!user) return null;
+    const mongoUserId = ObjectId.isValid(userId)
+      ? new ObjectId(userId)
+      : userId;
+    const user = await db.collection("users").findOne({ _id: mongoUserId });
 
     return new User({
       userId: user._id.toString(),
