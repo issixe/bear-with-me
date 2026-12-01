@@ -32,7 +32,11 @@ const styles = {
   },
 };
 
-export function LeaderboardCard({ title = "Leaderboard", topCount = 4 }) {
+export function LeaderboardCard({
+  title = "Leaderboard",
+  topCount = 4,
+  compact = false,
+}) {
   const { entries, loading, error } = useLeaderboard(topCount);
 
   return (
@@ -53,7 +57,7 @@ export function LeaderboardCard({ title = "Leaderboard", topCount = 4 }) {
         )}
 
         {!loading && !error && entries.length > 0 && (
-          <LeaderboardRows entries={entries} />
+          <LeaderboardRows entries={entries} compact={compact} />
         )}
       </div>
     </section>

@@ -7,6 +7,8 @@ const App = () => {
   const contentClassName =
     pathname === "/learn"
       ? "min-w-0 flex-1"
+      : pathname === "/"
+        ? "min-w-0 flex-1 p-4 sm:p-6 md:py-8 md:pl-6 md:pr-8"
       : "min-w-0 flex-1 p-4 sm:p-6 md:p-8";
 
   return (

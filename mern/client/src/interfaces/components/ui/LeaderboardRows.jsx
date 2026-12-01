@@ -12,9 +12,13 @@ const medalColors = [
   { medal: "bg-[#d69a5d]", ribbon: "bg-[#bd7d41]" },
 ];
 
-export default function LeaderboardRows({ entries }) {
+export default function LeaderboardRows({ entries, compact = false }) {
   return (
-    <ol className="divide-y divide-stone-100 border-t border-stone-200">
+    <ol
+      className={`divide-y divide-stone-100 ${
+        compact ? "" : "border-t border-stone-200"
+      }`}
+    >
       {entries.map(({ userId, username, totalPoints, rank }, index) => {
         const position = rank ?? index + 1;
         const medal = medalColors[position - 1];
@@ -22,7 +26,11 @@ export default function LeaderboardRows({ entries }) {
         return (
           <li
             key={userId}
-            className="grid min-h-14 grid-cols-[32px_40px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2"
+            className={`grid min-h-14 items-center py-2 ${
+              compact
+                ? "grid-cols-[32px_32px_minmax(0,1fr)_auto] gap-x-1 px-3"
+                : "grid-cols-[32px_40px_minmax(0,1fr)_auto] gap-3 px-4"
+            }`}
           >
             {medal ? (
               <span
@@ -53,15 +61,25 @@ export default function LeaderboardRows({ entries }) {
 
             <span
               aria-hidden="true"
-              className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold text-[#24413B] ${avatarColors[index % avatarColors.length]}`}
+              className={`grid shrink-0 place-items-center rounded-full font-bold text-[#24413B] ${
+                compact ? "size-8 text-sm" : "size-10 text-base"
+              } ${avatarColors[index % avatarColors.length]}`}
             >
               {username.charAt(0).toUpperCase()}
             </span>
 
-            <span className="min-w-0 break-words text-lg font-bold text-[#333]">
+            <span
+              className={`min-w-0 break-words font-bold text-[#333] ${
+                compact ? "text-sm" : "text-lg"
+              }`}
+            >
               {username}
             </span>
-            <span className="whitespace-nowrap text-right text-lg font-normal text-stone-500">
+            <span
+              className={`whitespace-nowrap text-right font-normal text-stone-500 ${
+                compact ? "text-sm" : "text-lg"
+              }`}
+            >
               {totalPoints} pts
             </span>
           </li>
