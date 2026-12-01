@@ -46,6 +46,7 @@ function Lesson({ session }) {
   const [savingCompletion, setSavingCompletion] = useState(false);
   const [completionError, setCompletionError] = useState(null);
   const [completionSaved, setCompletionSaved] = useState(false);
+  const [completionStreak, setCompletionStreak] = useState(null);
   const completionSavingRef = useRef(false);
   const submittingRef = useRef(false);
   const latest = useRef(null);
@@ -82,12 +83,13 @@ function Lesson({ session }) {
     setSavingCompletion(true);
     setCompletionError(null);
     try {
-      await sessionService.complete({
+      const result = await sessionService.complete({
         sessionId: session.sessionId,
         userId: user.id,
         username: user.name,
         sessionScore: score,
       });
+      setCompletionStreak(result.streak);
       setCompletionSaved(true);
     } catch (error) {
       setCompletionError(error);
@@ -298,6 +300,7 @@ function Lesson({ session }) {
                 moduleTitle={session.moduleTitle}
                 scores={history.map((turn) => turn.score)}
                 cScore={cScore}
+                streakDays={completionStreak ?? user?.streak ?? 0}
                 onContinue={
                   nextLessonId ? () => openLesson(nextLessonId) : null
                 }

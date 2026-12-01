@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import pipCelebrate from "../../assets/pip/celebrate.png";
 import streakIcon from "../../assets/streakIcon.png";
 
-const streakDays = 3;
 const totalDays = 7;
 
 //Lesson passed these in when it was completed
@@ -13,6 +12,7 @@ export default function ModuleComplete({
   opening = false,
   scores = [],
   cScore = 0,
+  streakDays = 0,
 }) {
   //To display the satisfaction score
   const satisfaction = Math.round(
