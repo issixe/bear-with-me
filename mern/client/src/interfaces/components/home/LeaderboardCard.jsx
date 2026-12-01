@@ -8,9 +8,9 @@ const styles = {
   },
   heading: {
     margin: "0 0 14px",
-    fontSize: "1.25rem",
-    fontWeight: 700,
-    color: "#000",
+    fontSize: "1.875rem",
+    fontWeight: 800,
+    color: "#24413B",
   },
   card: {
     backgroundColor: "#fff",

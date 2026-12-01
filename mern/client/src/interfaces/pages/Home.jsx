@@ -32,7 +32,7 @@ export default function Home() {
       </header>
 
       <div>
-        <LeaderboardCard title="Leaderboard" topCount={4} />
+        <LeaderboardCard title="Leaderboard" topCount={5} />
       </div>
 
       <section aria-labelledby="modules-heading">

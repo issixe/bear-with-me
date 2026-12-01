@@ -46,22 +46,22 @@ export default function LeaderboardRows({ entries }) {
                 </span>
               </span>
             ) : (
-              <span className="text-center text-sm font-extrabold text-[#70a83b]">
+              <span className="text-center text-base font-extrabold text-[var(--selection-text)]">
                 {position}
               </span>
             )}
 
             <span
               aria-hidden="true"
-              className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold text-white ${avatarColors[index % avatarColors.length]}`}
+              className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold text-[#24413B] ${avatarColors[index % avatarColors.length]}`}
             >
               {username.charAt(0).toUpperCase()}
             </span>
 
-            <span className="min-w-0 break-words text-sm font-bold text-[#333]">
+            <span className="min-w-0 break-words text-lg font-bold text-[#333]">
               {username}
             </span>
-            <span className="whitespace-nowrap text-right text-xs font-medium text-stone-500">
+            <span className="whitespace-nowrap text-right text-lg font-normal text-stone-500">
               {totalPoints} pts
             </span>
           </li>
