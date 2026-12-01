@@ -1,5 +1,4 @@
-import { useState } from "react";
-import streakIcon from "../../assets/streakIcon.png";
+import streakIcon from "../../assets/streak.png";
 import LeaderboardRows from "../components/ui/LeaderboardRows";
 import { useAddLesson } from "../hooks/useAddLesson";
 import { useLeaderboard } from "../hooks/useLeaderboard";
@@ -15,16 +14,14 @@ const sampleEmployees = [
   { name: "Dorian", streak: 1, avatarColor: "bg-[#e6daf8]" },
 ];
 
-const tabs = ["Homepage", "Settings", "Profile"];
-
 const fileInputs = [
   { id: "past-conversations", label: "Upload past conversations" },
 ];
 
+const defaultFontStyle = { fontFamily: "system-ui, sans-serif" };
+
 export default function Admin() {
-  const [activeTab, setActiveTab] = useState("Homepage");
   const { entries, loading, error } = useLeaderboard(5);
-  const isHomepage = activeTab === "Homepage";
   const { status, message, uploading, uploadLessonFile, reset } =
     useAddLesson();
 
@@ -36,157 +33,124 @@ export default function Admin() {
   }
 
   return (
-    <main className="flex min-h-dvh w-full bg-[var(--background)] text-[#24413B]">
-      <aside className="sticky top-0 min-h-dvh w-48 shrink-0 self-start border-r border-stone-200 bg-white p-4">
-        <nav className="flex flex-col gap-2">
-          {tabs.map((label) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setActiveTab(label)}
-              className={`rounded-lg px-3 py-2 text-left ${
-                activeTab === label
-                  ? "bg-[var(--selection)] font-bold text-[var(--selection-text)]"
-                  : "hover:bg-[var(--selection)]"
-              }`}
+    <div>
+      <h1 className="mb-8 text-3xl font-extrabold">Admin Page</h1>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <section
+          id="employee-overview"
+          className="rounded-2xl border border-stone-200 bg-white p-5"
+        >
+          <h2 className="mb-3 text-xl font-extrabold">Employee Overview</h2>
+          <ul className="max-h-[280px] divide-y divide-stone-100 overflow-y-auto border-t border-stone-200">
+            {sampleEmployees.map(({ name, streak, avatarColor }) => (
+              <li
+                key={name}
+                className="grid min-h-14 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2"
+              >
+                <span
+                  className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold text-[#24413B] ${avatarColor}`}
+                >
+                  {name[0]}
+                </span>
+                <span className="min-w-0 break-words text-lg font-bold text-[#333]">
+                  {name}
+                </span>
+                <span
+                  className="flex items-center gap-1 whitespace-nowrap text-lg font-normal text-stone-500"
+                  title={`${streak}-day streak`}
+                >
+                  <img
+                    src={streakIcon}
+                    alt=""
+                    className="size-5 object-contain"
+                  />
+                  {streak}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="rounded-2xl border border-stone-200 bg-white p-5">
+          <h2 className="mb-3 text-xl font-extrabold">Leaderboard</h2>
+          {loading ? (
+            <p className="px-4 py-2.5 text-sm">Loading leaderboard...</p>
+          ) : error ? (
+            <p className="px-4 py-2.5 text-sm text-red-700" role="alert">
+              {error.message || "Could not load leaderboard"}
+            </p>
+          ) : entries.length ? (
+            <LeaderboardRows entries={entries} />
+          ) : (
+            <p className="px-4 py-2.5 text-sm">
+              No points recorded this week yet.
+            </p>
+          )}
+        </section>
+      </div>
+
+      <section id="custom-lesson" className="mt-12 space-y-4">
+        <h2 className="text-xl font-extrabold">Add Custom Lesson</h2>
+        <label className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition-colors focus-within:border-[var(--selection-text)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <span
+            className="text-lg font-semibold text-[#24413B]"
+            style={defaultFontStyle}
+          >
+            Submit custom lesson
+          </span>
+          <input
+            type="file"
+            accept=".json,application/json"
+            onChange={handleLessonFile}
+            disabled={uploading}
+            className="w-full max-w-[25rem] cursor-pointer text-sm text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[var(--selection)] file:px-4 file:py-2.5 file:font-semibold file:text-[var(--selection-text)] hover:file:bg-[#d7ebdd] disabled:cursor-wait disabled:opacity-60"
+          />
+        </label>
+
+        {status !== "idle" && (
+          <p
+            role={status === "error" ? "alert" : "status"}
+            className={`text-sm ${
+              status === "error"
+                ? "text-red-700"
+                : status === "success"
+                  ? "font-semibold text-[var(--selection-text)]"
+                  : "text-stone-500"
+            }`}
+          >
+            {message}
+          </p>
+        )}
+        {fileInputs.map(({ id, label }) => (
+          <label
+            key={id}
+            className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition-colors focus-within:border-[var(--selection-text)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+          >
+            <span
+              className="text-lg font-semibold text-[#24413B]"
+              style={defaultFontStyle}
             >
               {label}
-            </button>
-          ))}
-        </nav>
-      </aside>
-
-      <div className="min-w-0 flex-1 bg-[var(--background)]">
-        <div className="mx-auto max-w-5xl px-6 py-8 lg:px-10">
-          <h1 className="mb-8 text-3xl font-extrabold">Admin Page</h1>
-          <div
-            className={
-              isHomepage
-                ? "grid grid-cols-1 items-start gap-6 lg:grid-cols-2"
-                : "hidden"
-            }
+            </span>
+            <input
+              type="file"
+              className="w-full max-w-[25rem] cursor-pointer text-sm text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[var(--selection)] file:px-4 file:py-2.5 file:font-semibold file:text-[var(--selection-text)] hover:file:bg-[#d7ebdd]"
+            />
+          </label>
+        ))}
+        <details className="group rounded-xl border border-stone-200 bg-white shadow-sm">
+          <summary
+            className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 text-lg font-semibold text-[#24413B]"
+            style={defaultFontStyle}
           >
-            <section
-              id="employee-overview"
-              className="rounded-2xl border border-stone-200 bg-white p-5"
-            >
-              <h2 className="mb-3 text-xl font-extrabold">Employee Overview</h2>
-              <ul className="max-h-[280px] divide-y divide-stone-100 overflow-y-auto border-t border-stone-200">
-                {sampleEmployees.map(({ name, streak, avatarColor }) => (
-                  <li
-                    key={name}
-                    className="grid min-h-14 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2"
-                  >
-                    <span
-                      className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold text-[#24413B] ${avatarColor}`}
-                    >
-                      {name[0]}
-                    </span>
-                    <span className="min-w-0 break-words text-lg font-bold text-[#333]">
-                      {name}
-                    </span>
-                    <span
-                      className="flex items-center gap-1 whitespace-nowrap text-lg font-normal text-stone-500"
-                      title={`${streak}-day streak`}
-                    >
-                      <img
-                        src={streakIcon}
-                        alt=""
-                        className="size-5 object-contain"
-                      />
-                      {streak}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section className="rounded-2xl border border-stone-200 bg-white p-5">
-              <h2 className="mb-3 text-xl font-extrabold">Leaderboard</h2>
-              {loading ? (
-                <p className="px-4 py-2.5 text-sm">
-                  Loading leaderboard...
-                </p>
-              ) : error ? (
-                <p
-                  className="px-4 py-2.5 text-sm text-red-700"
-                  role="alert"
-                >
-                  {error.message || "Could not load leaderboard"}
-                </p>
-              ) : entries.length ? (
-                <LeaderboardRows entries={entries} />
-              ) : (
-                <p className="px-4 py-2.5 text-sm">
-                  No points recorded this week yet.
-                </p>
-              )}
-            </section>
-          </div>
-
-          <section
-            id="custom-lesson"
-            hidden={!isHomepage}
-            className="mt-14 space-y-4"
-          >
-            <h2 className="text-xl font-extrabold">Add Custom Lesson</h2>
-            <label className="flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-lg border border-[#ccd5ce] bg-[var(--selection)] px-3 py-3 text-[#242824]">
-              <span className="text-xl">Submit custom lesson</span>
-              <input
-                type="file"
-                accept=".json,application/json"
-                onChange={handleLessonFile}
-                disabled={uploading}
-                className="ml-auto block w-60 max-w-full cursor-pointer text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:bg-white file:px-3 file:py-2 file:font-semibold disabled:cursor-wait disabled:opacity-60"
-              />
-            </label>
-
-            {status !== "idle" && (
-              <p
-                role={status === "error" ? "alert" : "status"}
-                className={`text-sm ${
-                  status === "error"
-                    ? "text-red-700"
-                    : status === "success"
-                      ? "font-semibold text-[var(--selection-text)]"
-                      : "text-stone-500"
-                }`}
-              >
-                {message}
-              </p>
-            )}
-            {fileInputs.map(({ id, label }) => (
-              <label
-                key={id}
-                className="flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-lg border border-[#ccd5ce] bg-[var(--selection)] px-3 py-3 text-[#242824]"
-              >
-                <span className="text-xl">{label}</span>
-                <input
-                  type="file"
-                  className="ml-auto block w-60 max-w-full cursor-pointer text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:bg-white file:px-3 file:py-2 file:font-semibold"
-                />
-              </label>
-            ))}
-            <details className="group rounded-lg border border-[#ccd5ce] bg-[var(--selection)] text-[#242824]">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-3 py-3 text-xl">
-                Returned worst conversations
-                <span className="mr-1 size-2.5 shrink-0 rotate-45 border-b-2 border-r-2 group-open:rotate-[225deg]" />
-              </summary>
-              <p className="px-3 pb-3 text-sm text-stone-600">
-                No results available yet.
-              </p>
-            </details>
-          </section>
-          {!isHomepage && (
-            <section>
-              <h2 className="text-xl font-extrabold">Coming soon</h2>
-              <p className="mt-2 text-sm text-stone-600">
-                No details available yet.
-              </p>
-            </section>
-          )}
-        </div>
-      </div>
-    </main>
+            Lowest rated conversations returned
+            <span className="mr-1 size-2.5 shrink-0 rotate-45 border-b-2 border-r-2 transition-transform group-open:rotate-[225deg]" />
+          </summary>
+          <p className="border-t border-stone-100 px-4 py-3 text-sm text-stone-600">
+            No results available yet.
+          </p>
+        </details>
+      </section>
+    </div>
   );
 }

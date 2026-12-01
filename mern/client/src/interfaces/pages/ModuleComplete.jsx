@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import pipCelebrate from "../../assets/pip/celebrate.png";
-import streakIcon from "../../assets/streakIcon.png";
+import streakIcon from "../../assets/streak.png";
 
 const totalDays = 7;
 
