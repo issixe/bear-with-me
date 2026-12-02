@@ -1,17 +1,16 @@
+import { useEffect, useRef, useState } from "react";
 import streakIcon from "../../assets/streak.png";
 import LeaderboardRows from "../components/ui/LeaderboardRows";
 import { useAddLesson } from "../hooks/useAddLesson";
 import { useLeaderboard } from "../hooks/useLeaderboard";
+import { useAllUsers } from "../hooks/useUsers";
 
-const sampleEmployees = [
-  { name: "Edward", streak: 5, avatarColor: "bg-[#e6daf8]" },
-  { name: "Steve", streak: 3, avatarColor: "bg-[#f6dc9a]" },
-  { name: "Dave", streak: 3, avatarColor: "bg-[#c5dfb3]" },
-  { name: "Amber", streak: 4, avatarColor: "bg-[#bcd9ee]" },
-  { name: "Kim", streak: 3, avatarColor: "bg-[#bcd9ee]" },
-  { name: "Ove", streak: 8, avatarColor: "bg-[#efd1b8]" },
-  { name: "Kate", streak: 2, avatarColor: "bg-[#efd1b8]" },
-  { name: "Dorian", streak: 1, avatarColor: "bg-[#e6daf8]" },
+const avatarColors = [
+  "bg-[#e6daf8]",
+  "bg-[#f6dc9a]",
+  "bg-[#c5dfb3]",
+  "bg-[#bcd9ee]",
+  "bg-[#efd1b8]",
 ];
 
 const fileInputs = [
@@ -21,15 +20,36 @@ const fileInputs = [
 const defaultFontStyle = { fontFamily: "system-ui, sans-serif" };
 
 export default function Admin() {
-  const { entries, loading, error } = useLeaderboard(5);
+  const { entries, loading, error } = useLeaderboard();
+  const {
+    users: employees,
+    loading: employeesLoading,
+    error: employeesError,
+  } = useAllUsers();
   const { status, message, uploading, uploadLessonFile, reset } =
     useAddLesson();
+  const [employeeListScrolling, setEmployeeListScrolling] = useState(false);
+  const employeeListScrollTimeout = useRef(null);
+
+  useEffect(
+    () => () => clearTimeout(employeeListScrollTimeout.current),
+    [],
+  );
 
   function handleLessonFile(event) {
     const file = event.target.files?.[0];
     event.target.value = ""; // so choosing the same file again still fires onChange
     reset();
     uploadLessonFile(file);
+  }
+
+  function handleEmployeeListScroll() {
+    setEmployeeListScrolling(true);
+    clearTimeout(employeeListScrollTimeout.current);
+    employeeListScrollTimeout.current = setTimeout(
+      () => setEmployeeListScrolling(false),
+      700,
+    );
   }
 
   return (
@@ -41,33 +61,59 @@ export default function Admin() {
           className="rounded-2xl border border-stone-200 bg-white p-5"
         >
           <h2 className="mb-3 text-xl font-extrabold">Employee Overview</h2>
-          <ul className="max-h-[280px] divide-y divide-stone-100 overflow-y-auto border-t border-stone-200">
-            {sampleEmployees.map(({ name, streak, avatarColor }) => (
-              <li
-                key={name}
-                className="grid min-h-14 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2"
-              >
-                <span
-                  className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold text-[#24413B] ${avatarColor}`}
-                >
-                  {name[0]}
-                </span>
-                <span className="min-w-0 break-words text-lg font-bold text-[#333]">
-                  {name}
-                </span>
-                <span
-                  className="flex items-center gap-1 whitespace-nowrap text-lg font-normal text-stone-500"
-                  title={`${streak}-day streak`}
-                >
-                  <img
-                    src={streakIcon}
-                    alt=""
-                    className="size-5 object-contain"
-                  />
-                  {streak}
-                </span>
+          <ul
+            onScroll={handleEmployeeListScroll}
+            className={`auto-hide-scrollbar max-h-[280px] divide-y divide-stone-100 overflow-y-auto border-t border-stone-200 ${
+              employeeListScrolling ? "is-scrolling" : ""
+            }`}
+          >
+            {employeesLoading ? (
+              <li className="px-4 py-4 text-sm text-stone-500">
+                Loading employees...
               </li>
-            ))}
+            ) : employeesError ? (
+              <li className="px-4 py-4">
+                <p role="alert" className="text-sm text-red-700">
+                  {employeesError.message || "Could not load employees."}
+                </p>
+              </li>
+            ) : employees.length === 0 ? (
+              <li className="px-4 py-4 text-sm text-stone-500">
+                No employees found.
+              </li>
+            ) : (
+              employees.map(({ userId, username, streak }, index) => {
+                const name = username || "Unknown User";
+                const currentStreak = streak ?? 0;
+
+                return (
+                  <li
+                    key={userId}
+                    className="grid min-h-14 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2"
+                  >
+                    <span
+                      className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold text-[#24413B] ${avatarColors[index % avatarColors.length]}`}
+                    >
+                      {name.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="min-w-0 break-words text-lg font-bold text-[#333]">
+                      {name}
+                    </span>
+                    <span
+                      className="flex items-center gap-1 whitespace-nowrap text-lg font-normal text-stone-500"
+                      title={`${currentStreak}-day streak`}
+                    >
+                      <img
+                        src={streakIcon}
+                        alt=""
+                        className="size-5 object-contain"
+                      />
+                      {currentStreak}
+                    </span>
+                  </li>
+                );
+              })
+            )}
           </ul>
         </section>
 

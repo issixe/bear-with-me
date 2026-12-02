@@ -2,16 +2,20 @@ import { GetLeaderboardDataAccess } from "../../application/use_cases/GetLeaderb
 import db from "../connection.js";
 
 export class MongoGetLeaderboardDataAccess extends GetLeaderboardDataAccess {
-    async getTopUsers({ weekStart, topCount }) {
-        const query = { pointsWeekStart: weekStart };
-        const cursor = db
-            .collection("users")
-            .find(query)
-            .sort({ totalPoints: -1 });
+    async getTopUsers({ weekStart }) {
+        const usersCollection = db.collection("users");
+        await usersCollection.updateMany(
+            { pointsWeekStart: { $ne: weekStart } },
+            {
+                $set: {
+                    totalPoints: 0,
+                    lessonScores: {},
+                    pointsWeekStart: weekStart,
+                },
+            },
+        );
 
-        if (topCount) {
-            cursor.limit(Number(topCount));
-        }
+        const cursor = usersCollection.find({}).sort({ totalPoints: -1 });
 
         const users = await cursor.toArray();
 

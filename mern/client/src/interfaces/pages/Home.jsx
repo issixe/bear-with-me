@@ -64,7 +64,11 @@ export default function Home() {
         </section>
 
         <aside className="min-w-0 self-start lg:sticky lg:top-8 lg:z-10">
-          <LeaderboardCard title="Leaderboard" topCount={5} compact />
+          <LeaderboardCard
+            title="Leaderboard"
+            compact
+            currentUserId={user?.id}
+          />
         </aside>
       </div>
     </main>

@@ -38,3 +38,31 @@ body {
     border-radius: 9999px;
     background-color: #287f6e;
 }
+
+.auto-hide-scrollbar {
+    scrollbar-color: transparent transparent;
+    scrollbar-width: thin;
+    transition: scrollbar-color 150ms ease;
+}
+
+.auto-hide-scrollbar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.auto-hide-scrollbar::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+.auto-hide-scrollbar::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: transparent;
+    transition: background-color 150ms ease;
+}
+
+.auto-hide-scrollbar.is-scrolling {
+    scrollbar-color: #a8a29e transparent;
+}
+
+.auto-hide-scrollbar.is-scrolling::-webkit-scrollbar-thumb {
+    background-color: #a8a29e;
+}

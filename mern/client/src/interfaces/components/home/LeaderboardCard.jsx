@@ -34,10 +34,10 @@ const styles = {
 
 export function LeaderboardCard({
   title = "Leaderboard",
-  topCount = 4,
   compact = false,
+  currentUserId,
 }) {
-  const { entries, loading, error } = useLeaderboard(topCount);
+  const { entries, loading, error } = useLeaderboard();
 
   return (
     <section style={styles.section} aria-label={title}>
@@ -57,7 +57,11 @@ export function LeaderboardCard({
         )}
 
         {!loading && !error && entries.length > 0 && (
-          <LeaderboardRows entries={entries} compact={compact} />
+          <LeaderboardRows
+            entries={entries}
+            compact={compact}
+            currentUserId={currentUserId}
+          />
         )}
       </div>
     </section>

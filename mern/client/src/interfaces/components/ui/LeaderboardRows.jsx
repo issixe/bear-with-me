@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+
 const avatarColors = [
   "bg-[#e6daf8]",
   "bg-[#f6dc9a]",
@@ -12,24 +14,52 @@ const medalColors = [
   { medal: "bg-[#d69a5d]", ribbon: "bg-[#bd7d41]" },
 ];
 
-export default function LeaderboardRows({ entries, compact = false }) {
+export default function LeaderboardRows({
+  entries,
+  compact = false,
+  currentUserId,
+}) {
+  const [isScrolling, setIsScrolling] = useState(false);
+  const scrollTimeout = useRef(null);
+
+  useEffect(() => () => clearTimeout(scrollTimeout.current), []);
+
+  function handleScroll() {
+    setIsScrolling(true);
+    clearTimeout(scrollTimeout.current);
+    scrollTimeout.current = setTimeout(() => setIsScrolling(false), 700);
+  }
+
   return (
     <ol
-      className={`divide-y divide-stone-100 ${
+      onScroll={handleScroll}
+      style={
+        compact
+          ? { maxHeight: "min(35rem, calc(100dvh - 12rem))" }
+          : undefined
+      }
+      className={`auto-hide-scrollbar max-h-[35rem] overflow-y-auto divide-y divide-stone-100 ${
         compact ? "" : "border-t border-stone-200"
-      }`}
+      } ${isScrolling ? "is-scrolling" : ""}`}
     >
       {entries.map(({ userId, username, totalPoints, rank }, index) => {
         const position = rank ?? index + 1;
         const medal = medalColors[position - 1];
+        const isCurrentUser =
+          currentUserId != null && userId === currentUserId;
 
         return (
           <li
             key={userId}
+            aria-current={isCurrentUser ? "true" : undefined}
             className={`grid min-h-14 items-center py-2 ${
               compact
                 ? "grid-cols-[32px_32px_minmax(0,1fr)_auto] gap-x-1 px-3"
                 : "grid-cols-[32px_40px_minmax(0,1fr)_auto] gap-3 px-4"
+            } ${
+              isCurrentUser
+                  ? "bg-[var(--selection)]"
+                : ""
             }`}
           >
             {medal ? (

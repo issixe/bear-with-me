@@ -17,6 +17,8 @@ import { createAddLessonRoute } from "./src/routes/AddLessonRoute.js";
 import { createListModulesRoute } from "./src/routes/ListModulesRoute.js";
 import { createGetUserProgressRoute } from "./src/routes/GetUserProgressRoute.js";
 import { MongoGetUserProgressDataAccess } from "./src/database/dataAccess/MongoGetUserProgressDataAccess.js";
+import { MongoListUsersDataAccess } from "./src/database/dataAccess/MongoListUsersDataAccess.js";
+import { createListUsersRoute } from "./src/routes/ListUsersRoute.js";
 
 const PORT = process.env.PORT || 5050;
 const app = express();
@@ -66,6 +68,13 @@ app.use(
   createListLessonsRoute({
     dataAccess: new MongoListLessonsDataAccess(),
   }),
+);
+
+app.use(
+    "/users",
+    createListUsersRoute({
+        dataAccess: new MongoListUsersDataAccess(),
+    }),
 );
 
 app.use(
