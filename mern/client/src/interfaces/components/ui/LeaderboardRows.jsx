@@ -18,9 +18,11 @@ export default function LeaderboardRows({
   entries,
   compact = false,
   currentUserId,
+  maxVisibleRows = 10,
 }) {
   const [isScrolling, setIsScrolling] = useState(false);
   const scrollTimeout = useRef(null);
+  const maxHeight = `${maxVisibleRows * 3.5}rem`;
 
   useEffect(() => () => clearTimeout(scrollTimeout.current), []);
 
@@ -34,9 +36,11 @@ export default function LeaderboardRows({
     <ol
       onScroll={handleScroll}
       style={
-        compact ? { maxHeight: "min(35rem, calc(100dvh - 12rem))" } : undefined
+        compact
+          ? { maxHeight: `min(${maxHeight}, calc(100dvh - 12rem))` }
+          : { maxHeight }
       }
-      className={`auto-hide-scrollbar max-h-[35rem] overflow-y-auto divide-y divide-stone-100 ${
+      className={`auto-hide-scrollbar overflow-y-auto divide-y divide-stone-100 ${
         compact ? "" : "border-t border-stone-200"
       } ${isScrolling ? "is-scrolling" : ""}`}
     >

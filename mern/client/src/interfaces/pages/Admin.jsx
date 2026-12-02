@@ -60,7 +60,7 @@ export default function Admin() {
           <h2 className="mb-3 text-xl font-extrabold">Employee Overview</h2>
           <ul
             onScroll={handleEmployeeListScroll}
-            className={`auto-hide-scrollbar max-h-[280px] divide-y divide-stone-100 overflow-y-auto border-t border-stone-200 ${
+            className={`auto-hide-scrollbar max-h-[17.5rem] divide-y divide-stone-100 overflow-y-auto border-t border-stone-200 ${
               employeeListScrolling ? "is-scrolling" : ""
             }`}
           >
@@ -123,7 +123,7 @@ export default function Admin() {
               {error.message || "Could not load leaderboard"}
             </p>
           ) : entries.length ? (
-            <LeaderboardRows entries={entries} />
+            <LeaderboardRows entries={entries} maxVisibleRows={5} />
           ) : (
             <p className="px-4 py-2.5 text-sm">
               No points recorded this week yet.
