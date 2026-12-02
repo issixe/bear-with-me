@@ -10,6 +10,7 @@ export class GetUserProgressPresenter extends GetUserProgressOutputBoundary {
         this.viewModel.httpStatus = 200;
         this.viewModel.body = {
             userId: outputData.userId,
+            username: outputData.username,
             streak: outputData.streak,
             totalPoints: outputData.totalPoints,
             completedLessonIds: outputData.completedLessonIds,

@@ -1,19 +1,29 @@
-import { Link } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import pipCelebrate from "../../assets/pip/celebrate.png";
-import streakIcon from "../../assets/streakIcon.png";
+import streakIcon from "../../assets/streak.png";
+import { useOpenLesson } from "../hooks/useSessions";
+import { useCurrentUser } from "../hooks/useUsers";
 
 const totalDays = 7;
 
-//Lesson passed these in when it was completed
-export default function ModuleComplete({
-  lessonTitle,
-  moduleTitle,
-  onContinue,
-  opening = false,
-  scores = [],
-  cScore = 0,
-  streakDays = 0,
-}) {
+export default function ModuleComplete() {
+  const { state } = useLocation();
+  const { user, loading: userLoading, error: userError } = useCurrentUser();
+  const { openLesson, opening, error: startError } = useOpenLesson(user?.id);
+
+  if (!state) return <Navigate to="/" replace />;
+
+  const {
+    lessonTitle,
+    moduleTitle,
+    scores = [],
+    cScore = 0,
+    streakDays = 0,
+    nextLessonId,
+  } = state;
+  const onContinue = nextLessonId ? () => openLesson(nextLessonId) : null;
+  const openingNextLesson = opening || userLoading || !user?.id;
+
   //To display the satisfaction score
   const satisfaction = Math.round(
     scores.length
@@ -36,7 +46,7 @@ export default function ModuleComplete({
           <p className="text-stone-600">
             {[moduleTitle, lessonTitle].filter(Boolean).join(" · ")}
           </p>
-          <div className="rounded-2xl bg-white p-4">
+          <div className="rounded-2xl border border-stone-200 bg-white p-4">
             <p className="font-bold">Customer satisfaction</p>
             <p className="text-2xl font-bold">{cScore.toFixed(0)} points</p>
             <p>Average answer score: {satisfaction}%</p>
@@ -44,7 +54,7 @@ export default function ModuleComplete({
         </div>
 
         <div className="space-y-3">
-          <div className="rounded-2xl bg-[var(--streak-light)] p-4">
+          <div className="rounded-2xl border border-stone-200 bg-[var(--streak-light)] p-4">
             <h2 className="font-bold">{streakDays}-day streak maintained!</h2>
             <div className="mt-2 flex gap-2">
               {Array.from({ length: totalDays }, (_, index) => {
@@ -65,7 +75,7 @@ export default function ModuleComplete({
               })}
             </div>
           </div>
-          <div className="rounded-2xl bg-white p-4">
+          <div className="rounded-2xl border border-stone-200 bg-white p-4">
             <h2 className="font-bold">Remember</h2>
             <p className="text-stone-600">
               Acknowledge the customer’s concern, without disregarding their
@@ -75,14 +85,24 @@ export default function ModuleComplete({
         </div>
 
         <div className="mt-8 grid gap-3 text-center">
+          {userError && (
+            <p role="alert" className="text-sm text-red-700">
+              {userError.message || "Could not load your profile."}
+            </p>
+          )}
+          {startError && (
+            <p role="alert" className="text-sm text-red-700">
+              {startError.message || "Could not open the next lesson."}
+            </p>
+          )}
           {onContinue ? (
             <button
               type="button"
               onClick={onContinue}
-              disabled={opening}
+              disabled={openingNextLesson}
               className="rounded-xl bg-[#267a6b] p-3 font-bold text-white"
             >
-              {opening ? "Opening..." : "Continue learning →"}
+              {openingNextLesson ? "Opening..." : "Continue learning →"}
             </button>
           ) : (
             <Link

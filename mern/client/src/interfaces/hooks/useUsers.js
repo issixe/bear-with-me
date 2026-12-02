@@ -13,3 +13,10 @@ export function useCurrentUser() {
   const { data, loading, error } = useAsync(load);
   return { user: data, loading, error };
 }
+
+export function useAllUsers() {
+  const { userService } = useServices();
+  const load = useCallback(() => userService.getAllUsers(), [userService]);
+  const { data, loading, error } = useAsync(load);
+  return { users: data ?? [], loading, error };
+}

@@ -1,4 +1,4 @@
-import streakIcon from "../../../assets/streakIcon.png";
+import streakIcon from "../../../assets/streak.png";
 
 export default function StreakBadge({ count }) {
   return (

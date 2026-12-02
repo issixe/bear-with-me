@@ -2,7 +2,7 @@
 // 2. Load the user's recorded training progress.
 // 3. Determine the current streak using domain rules
 //    and the current date in the agreed timezone.
-// 4. Return overall points, current streak,
+// 4. Return the user's name, overall points, current streak,
 //    and completed-lesson progress.
 // 5. Do not award points or record a new completion.
 import { GetUserProgressInputBoundary } from "./GetUserProgressInputBoundary.js";
@@ -32,6 +32,7 @@ export class GetUserProgressInteractor extends GetUserProgressInputBoundary {
 
         const outputData = new GetUserProgressOutputData({
             userId: userProfile.userId,
+            username: userProfile.username,
             streak: userProfile.streak,
             totalPoints: userProfile.totalPoints,
             completedLessonIds: userProfile.completedLessonIds,

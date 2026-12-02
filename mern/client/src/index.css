@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@import "@fontsource/nunito/latin-400.css";
+@import "@fontsource/nunito/latin-500.css";
+@import "@fontsource/nunito/latin-600.css";
+@import "@fontsource/nunito/latin-700.css";
+@import "@fontsource/nunito/latin-800.css";
+
+:root {
+    --background: #F8F8F2;
+    --streak-light: #FBE8D6;
+    --streak-dark: #B87543;
+    --selection: #E5F2E9;
+    --selection-text: #287F6E;
+    --font-sans: "Nunito", sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background-color: var(--background);
+    color: #24413B;
+    font-family: var(--font-sans);
+}
+
+.lesson-progress {
+    appearance: none;
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: #e7e5e4;
+}
+
+.lesson-progress::-webkit-progress-bar {
+    border-radius: 9999px;
+    background-color: #e7e5e4;
+}
+
+.lesson-progress::-webkit-progress-value,
+.lesson-progress::-moz-progress-bar {
+    border-radius: 9999px;
+    background-color: #287f6e;
+}
+
+.auto-hide-scrollbar {
+    scrollbar-color: transparent transparent;
+    scrollbar-width: thin;
+    transition: scrollbar-color 150ms ease;
+}
+
+.auto-hide-scrollbar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.auto-hide-scrollbar::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+.auto-hide-scrollbar::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: transparent;
+    transition: background-color 150ms ease;
+}
+
+.auto-hide-scrollbar.is-scrolling {
+    scrollbar-color: #a8a29e transparent;
+}
+
+.auto-hide-scrollbar.is-scrolling::-webkit-scrollbar-thumb {
+    background-color: #a8a29e;
+}
