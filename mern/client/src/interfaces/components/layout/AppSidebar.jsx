@@ -1,4 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
+import logo from "../../../assets/logo.png";
 import homepageIcon from "../../../assets/homepage.png";
 import leaderboardIcon from "../../../assets/leaderboard.png";
 import profileIcon from "../../../assets/profile.png";
@@ -26,7 +27,13 @@ export default function AppSidebar({
 
   return (
     <aside className="border-b border-stone-200 bg-white p-4 md:sticky md:top-0 md:flex md:h-dvh md:min-h-dvh md:w-64 md:shrink-0 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r md:p-5">
-      <div className="mb-5 h-16 shrink-0 md:mb-8" aria-hidden="true" />
+      <div className="mb-5 flex h-[4.5rem] shrink-0 items-center justify-center pt-1 md:mb-8">
+        <img
+          src={logo}
+          alt="Bear With Me"
+          className="h-full max-w-full -translate-x-1 translate-y-1 object-contain"
+        />
+      </div>
       <nav
         aria-label="Primary navigation"
         className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:flex md:flex-col md:gap-4"
