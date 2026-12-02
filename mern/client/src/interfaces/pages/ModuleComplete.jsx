@@ -9,11 +9,7 @@ const totalDays = 7;
 export default function ModuleComplete() {
   const { state } = useLocation();
   const { user, loading: userLoading, error: userError } = useCurrentUser();
-  const {
-    openLesson,
-    opening,
-    error: startError,
-  } = useOpenLesson(user?.id);
+  const { openLesson, opening, error: startError } = useOpenLesson(user?.id);
 
   if (!state) return <Navigate to="/" replace />;
 
@@ -25,9 +21,7 @@ export default function ModuleComplete() {
     streakDays = 0,
     nextLessonId,
   } = state;
-  const onContinue = nextLessonId
-    ? () => openLesson(nextLessonId)
-    : null;
+  const onContinue = nextLessonId ? () => openLesson(nextLessonId) : null;
   const openingNextLesson = opening || userLoading || !user?.id;
 
   //To display the satisfaction score

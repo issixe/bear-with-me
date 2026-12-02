@@ -34,9 +34,7 @@ export default function LeaderboardRows({
     <ol
       onScroll={handleScroll}
       style={
-        compact
-          ? { maxHeight: "min(35rem, calc(100dvh - 12rem))" }
-          : undefined
+        compact ? { maxHeight: "min(35rem, calc(100dvh - 12rem))" } : undefined
       }
       className={`auto-hide-scrollbar max-h-[35rem] overflow-y-auto divide-y divide-stone-100 ${
         compact ? "" : "border-t border-stone-200"
@@ -45,8 +43,7 @@ export default function LeaderboardRows({
       {entries.map(({ userId, username, totalPoints, rank }, index) => {
         const position = rank ?? index + 1;
         const medal = medalColors[position - 1];
-        const isCurrentUser =
-          currentUserId != null && userId === currentUserId;
+        const isCurrentUser = currentUserId != null && userId === currentUserId;
 
         return (
           <li
@@ -56,11 +53,7 @@ export default function LeaderboardRows({
               compact
                 ? "grid-cols-[32px_32px_minmax(0,1fr)_auto] gap-x-1 px-3"
                 : "grid-cols-[32px_40px_minmax(0,1fr)_auto] gap-3 px-4"
-            } ${
-              isCurrentUser
-                  ? "bg-[var(--selection)]"
-                : ""
-            }`}
+            } ${isCurrentUser ? "bg-[var(--selection)]" : ""}`}
           >
             {medal ? (
               <span

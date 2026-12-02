@@ -34,7 +34,11 @@ export default function AppSidebar({
         {items.map(({ to, label, icon, end }) => {
           const content = (
             <>
-              <img src={icon} alt="" className="size-7 shrink-0 object-contain" />
+              <img
+                src={icon}
+                alt=""
+                className="size-7 shrink-0 object-contain"
+              />
               {label}
             </>
           );
@@ -55,7 +59,9 @@ export default function AppSidebar({
               to={to}
               end={end}
               className={({ isActive }) =>
-                itemClassName(isActive || (label === "Learn" && pathname === "/learn"))
+                itemClassName(
+                  isActive || (label === "Learn" && pathname === "/learn"),
+                )
               }
             >
               {content}

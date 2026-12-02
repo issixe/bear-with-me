@@ -221,9 +221,7 @@ function Lesson({ session }) {
                 type="button"
                 onClick={() => openLesson(item.id)}
                 disabled={opening || submitting || savingCompletion}
-                aria-current={
-                  item.id === session.lessonId ? "page" : undefined
-                }
+                aria-current={item.id === session.lessonId ? "page" : undefined}
                 className={`flex min-h-14 shrink-0 items-center rounded-xl px-4 py-4 text-left text-base font-extrabold normal-case transition-colors disabled:opacity-60 ${
                   item.id === session.lessonId
                     ? "bg-[var(--selection)] text-[var(--selection-text)] ring-1 ring-[#bfe2ef]"

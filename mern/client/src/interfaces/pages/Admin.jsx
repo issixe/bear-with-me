@@ -31,10 +31,7 @@ export default function Admin() {
   const [employeeListScrolling, setEmployeeListScrolling] = useState(false);
   const employeeListScrollTimeout = useRef(null);
 
-  useEffect(
-    () => () => clearTimeout(employeeListScrollTimeout.current),
-    [],
-  );
+  useEffect(() => () => clearTimeout(employeeListScrollTimeout.current), []);
 
   function handleLessonFile(event) {
     const file = event.target.files?.[0];
