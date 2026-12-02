@@ -1,7 +1,7 @@
 import { NavLink, useLocation } from "react-router-dom";
-import logo from "../../../assets/logo.png";
 import homepageIcon from "../../../assets/homepage.png";
 import leaderboardIcon from "../../../assets/leaderboard.png";
+import logo from "../../../assets/logo.png";
 import profileIcon from "../../../assets/profile.png";
 import settingsIcon from "../../../assets/settings.png";
 
