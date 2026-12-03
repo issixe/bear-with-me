@@ -18,7 +18,23 @@ export class MongoGetUserProgressDataAccess extends GetUserProgressDataAccess {
             username: user.username,
             totalPoints: user.totalPoints,
             completedLessonIds: user.completedLessonIds ?? [],
-            streak: user.streak,
+            streak: user.streak ?? 0,
+            lastActivity: user.lastActivity ?? null,
         };
+    }
+
+    async updateStreak(userId, expectedLastActivity, expectedStreak, streak) {
+        const mongoUserId = ObjectId.isValid(userId)
+            ? new ObjectId(userId)
+            : userId;
+
+        await db.collection("users").updateOne(
+            {
+                _id: mongoUserId,
+                lastActivity: expectedLastActivity,
+                streak: expectedStreak,
+            },
+            { $set: { streak } },
+        );
     }
 }

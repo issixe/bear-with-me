@@ -7,6 +7,7 @@
 // 5. Do not award points or record a new completion.
 import { GetUserProgressInputBoundary } from "./GetUserProgressInputBoundary.js";
 import { GetUserProgressOutputData } from "./GetUserProgressOutputData.js";
+import { User } from "../../../enterprise/entities/User.js";
 
 export class GetUserProgressInteractor extends GetUserProgressInputBoundary {
     constructor({ dataAccess, outputBoundary }) {
@@ -30,12 +31,22 @@ export class GetUserProgressInteractor extends GetUserProgressInputBoundary {
             return;
         }
 
+        const user = new User(userProfile);
+        if (user.resetStreak()) {
+            await this.dataAccess.updateStreak(
+                user.userId,
+                userProfile.lastActivity,
+                userProfile.streak,
+                user.streak,
+            );
+        }
+
         const outputData = new GetUserProgressOutputData({
-            userId: userProfile.userId,
-            username: userProfile.username,
-            streak: userProfile.streak,
-            totalPoints: userProfile.totalPoints,
-            completedLessonIds: userProfile.completedLessonIds,
+            userId: user.userId,
+            username: user.username,
+            streak: user.streak,
+            totalPoints: user.totalPoints,
+            completedLessonIds: user.completedLessonIds,
         });
 
         return this.outputBoundary.prepareSuccessView(outputData);

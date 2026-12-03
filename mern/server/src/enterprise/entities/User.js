@@ -5,6 +5,12 @@ function toDateKey(date) {
     return `${year}-${month}-${day}`;
 }
 
+function getYesterdayDateKey(date) {
+    const yesterday = new Date(date);
+    yesterday.setDate(yesterday.getDate() - 1);
+    return toDateKey(yesterday);
+}
+
 export function getWeekStartDateKey(date = new Date()) {
     if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
         throw new RangeError("Week start requires a valid Date");
@@ -37,6 +43,23 @@ export class User {
         this.pointsWeekStart = pointsWeekStart;
     }
 
+    resetStreak(date = new Date()) {
+        if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
+            throw new RangeError("Streak date must be a valid Date");
+        }
+
+        if (
+            this.streak > 0 &&
+            this.lastActivity &&
+            this.lastActivity < getYesterdayDateKey(date)
+        ) {
+            this.streak = 0;
+            return true;
+        }
+
+        return false;
+    }
+
     recordLessonCompletion({
         sessionId,
         lessonId,
@@ -57,9 +80,7 @@ export class User {
         }
 
         const today = toDateKey(date);
-        const yesterdayDate = new Date(date);
-        yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-        const yesterday = toDateKey(yesterdayDate);
+        const yesterday = getYesterdayDateKey(date);
 
         if (this.lastActivity === yesterday) {
             this.streak += 1;
