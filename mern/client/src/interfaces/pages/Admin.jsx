@@ -3,6 +3,7 @@ import streakIcon from "../../assets/streak.png";
 import LeaderboardRows from "../components/ui/LeaderboardRows";
 import { useAddLesson } from "../hooks/useAddLesson";
 import { useLeaderboard } from "../hooks/useLeaderboard";
+import { useUploadPastConversations } from "../hooks/useUploadPastConversations";
 import { useAllUsers } from "../hooks/useUsers";
 
 const avatarColors = [
@@ -11,10 +12,6 @@ const avatarColors = [
   "bg-[#c5dfb3]",
   "bg-[#bcd9ee]",
   "bg-[#efd1b8]",
-];
-
-const fileInputs = [
-  { id: "past-conversations", label: "Upload past conversations" },
 ];
 
 const defaultFontStyle = { fontFamily: "system-ui, sans-serif" };
@@ -28,6 +25,14 @@ export default function Admin() {
   } = useAllUsers();
   const { status, message, uploading, uploadLessonFile, reset } =
     useAddLesson();
+  const {
+    status: pastConversationStatus,
+    message: pastConversationMessage,
+    uploading: uploadingPastConversations,
+    results: pastConversationResults,
+    uploadPastConversationsFile,
+    reset: resetPastConversationUpload,
+  } = useUploadPastConversations();
   const [employeeListScrolling, setEmployeeListScrolling] = useState(false);
   const employeeListScrollTimeout = useRef(null);
 
@@ -38,6 +43,13 @@ export default function Admin() {
     event.target.value = ""; // so choosing the same file again still fires onChange
     reset();
     uploadLessonFile(file);
+  }
+
+  function handlePastConversationsFile(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    resetPastConversationUpload();
+    uploadPastConversationsFile(file);
   }
 
   function handleEmployeeListScroll() {
@@ -164,23 +176,35 @@ export default function Admin() {
             {message}
           </p>
         )}
-        {fileInputs.map(({ id, label }) => (
-          <label
-            key={id}
-            className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition-colors focus-within:border-[var(--selection-text)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+        <label className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition-colors focus-within:border-[var(--selection-text)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <span
+            className="text-lg font-semibold text-[#24413B]"
+            style={defaultFontStyle}
           >
-            <span
-              className="text-lg font-semibold text-[#24413B]"
-              style={defaultFontStyle}
-            >
-              {label}
-            </span>
-            <input
-              type="file"
-              className="w-full max-w-[25rem] cursor-pointer text-sm text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[var(--selection)] file:px-4 file:py-2.5 file:font-semibold file:text-[var(--selection-text)] hover:file:bg-[#d7ebdd]"
-            />
-          </label>
-        ))}
+            Upload past conversations
+          </span>
+          <input
+            type="file"
+            accept=".json,application/json"
+            onChange={handlePastConversationsFile}
+            disabled={uploadingPastConversations}
+            className="w-full max-w-[25rem] cursor-pointer text-sm text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[var(--selection)] file:px-4 file:py-2.5 file:font-semibold file:text-[var(--selection-text)] hover:file:bg-[#d7ebdd] disabled:cursor-wait disabled:opacity-60"
+          />
+        </label>
+        {pastConversationStatus !== "idle" && (
+          <p
+            role={pastConversationStatus === "error" ? "alert" : "status"}
+            className={`text-sm ${
+              pastConversationStatus === "error"
+                ? "text-red-700"
+                : pastConversationStatus === "success"
+                  ? "font-semibold text-[var(--selection-text)]"
+                  : "text-stone-500"
+            }`}
+          >
+            {pastConversationMessage}
+          </p>
+        )}
         <details className="group rounded-xl border border-stone-200 bg-white shadow-sm">
           <summary
             className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 text-lg font-semibold text-[#24413B]"
@@ -189,9 +213,47 @@ export default function Admin() {
             Lowest rated conversations returned
             <span className="mr-1 size-2.5 shrink-0 rotate-45 border-b-2 border-r-2 transition-transform group-open:rotate-[225deg]" />
           </summary>
-          <p className="border-t border-stone-100 px-4 py-3 text-sm text-stone-600">
-            No results available yet.
-          </p>
+          {pastConversationResults ? (
+            <div className="space-y-3 border-t border-stone-100 px-4 py-3 text-sm text-stone-600">
+              <p>
+                Returned {pastConversationResults.returnedCount} of{" "}
+                {pastConversationResults.receivedCount} conversations.{" "}
+                {pastConversationResults.unscoredCount} had no valid rating.
+              </p>
+              {pastConversationResults.calls.length ? (
+                <ol className="space-y-3">
+                  {pastConversationResults.calls.map((call, index) => (
+                    <li
+                      key={
+                        call.id ??
+                        call.call_id ??
+                        call.conversation_id ??
+                        JSON.stringify(call)
+                      }
+                      className="rounded-lg border border-stone-200"
+                    >
+                      <details>
+                        <summary className="cursor-pointer px-3 py-2 font-semibold text-[#24413B]">
+                          Conversation {index + 1} — partner rating:{" "}
+                          {call.source_fields?.customer_survey_response
+                            ?.partner_rating ?? "Unrated"}
+                        </summary>
+                        <pre className="max-h-80 overflow-auto border-t border-stone-100 p-3 text-xs">
+                          {JSON.stringify(call, null, 2)}
+                        </pre>
+                      </details>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p>No rated conversations were found.</p>
+              )}
+            </div>
+          ) : (
+            <p className="border-t border-stone-100 px-4 py-3 text-sm text-stone-600">
+              No results available yet.
+            </p>
+          )}
         </details>
       </section>
     </div>

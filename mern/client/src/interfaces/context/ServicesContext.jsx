@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo } from "react";
 import { leaderboardService } from "../../application/services/leaderboardService";
 import { lessonService } from "../../application/services/lessonService";
 import { moduleService } from "../../application/services/moduleService";
+import { pastConversationService } from "../../application/services/pastConversationService";
 import { sessionService } from "../../application/services/sessionService";
 import { userService } from "../../application/services/userService";
 
@@ -12,6 +13,7 @@ export function ServicesProvider({ children }) {
     () => ({
       moduleService,
       lessonService,
+      pastConversationService,
       sessionService,
       userService,
       leaderboardService,
