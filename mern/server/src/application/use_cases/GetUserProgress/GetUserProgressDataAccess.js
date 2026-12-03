@@ -10,8 +10,4 @@ export class GetUserProgressDataAccess {
     async getUserById(_userId) {
         throw new Error("getUserById not implemented");
     }
-
-    async updateStreak(_userId, _expectedLastActivity, _expectedStreak, _streak) {
-        throw new Error("updateStreak not implemented");
-    }
 }

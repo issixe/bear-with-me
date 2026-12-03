@@ -5,14 +5,15 @@
 // 4. Return the user's name, overall points, current streak,
 //    and completed-lesson progress.
 // 5. Do not award points or record a new completion.
+import { ResetStreakInputData } from "../ResetStreak/ResetStreakInputData.js";
 import { GetUserProgressInputBoundary } from "./GetUserProgressInputBoundary.js";
 import { GetUserProgressOutputData } from "./GetUserProgressOutputData.js";
-import { User } from "../../../enterprise/entities/User.js";
 
 export class GetUserProgressInteractor extends GetUserProgressInputBoundary {
-    constructor({ dataAccess, outputBoundary }) {
+    constructor({ dataAccess, resetStreak, outputBoundary }) {
         super();
         this.dataAccess = dataAccess;
+        this.resetStreak = resetStreak;
         this.outputBoundary = outputBoundary;
     }
 
@@ -22,6 +23,7 @@ export class GetUserProgressInteractor extends GetUserProgressInputBoundary {
             return;
         }
 
+        await this.resetStreak.execute(new ResetStreakInputData({ userId }));
         const userProfile = await this.dataAccess.getUserById(userId);
 
         if (!userProfile) {
@@ -31,22 +33,12 @@ export class GetUserProgressInteractor extends GetUserProgressInputBoundary {
             return;
         }
 
-        const user = new User(userProfile);
-        if (user.resetStreak()) {
-            await this.dataAccess.updateStreak(
-                user.userId,
-                userProfile.lastActivity,
-                userProfile.streak,
-                user.streak,
-            );
-        }
-
         const outputData = new GetUserProgressOutputData({
-            userId: user.userId,
-            username: user.username,
-            streak: user.streak,
-            totalPoints: user.totalPoints,
-            completedLessonIds: user.completedLessonIds,
+            userId: userProfile.userId,
+            username: userProfile.username,
+            streak: userProfile.streak,
+            totalPoints: userProfile.totalPoints,
+            completedLessonIds: userProfile.completedLessonIds,
         });
 
         return this.outputBoundary.prepareSuccessView(outputData);
