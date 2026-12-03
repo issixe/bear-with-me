@@ -5,13 +5,15 @@
 // 4. Return the user's name, overall points, current streak,
 //    and completed-lesson progress.
 // 5. Do not award points or record a new completion.
+import { ResetStreakInputData } from "../ResetStreak/ResetStreakInputData.js";
 import { GetUserProgressInputBoundary } from "./GetUserProgressInputBoundary.js";
 import { GetUserProgressOutputData } from "./GetUserProgressOutputData.js";
 
 export class GetUserProgressInteractor extends GetUserProgressInputBoundary {
-    constructor({ dataAccess, outputBoundary }) {
+    constructor({ dataAccess, resetStreak, outputBoundary }) {
         super();
         this.dataAccess = dataAccess;
+        this.resetStreak = resetStreak;
         this.outputBoundary = outputBoundary;
     }
 
@@ -21,6 +23,7 @@ export class GetUserProgressInteractor extends GetUserProgressInputBoundary {
             return;
         }
 
+        await this.resetStreak.execute(new ResetStreakInputData({ userId }));
         const userProfile = await this.dataAccess.getUserById(userId);
 
         if (!userProfile) {

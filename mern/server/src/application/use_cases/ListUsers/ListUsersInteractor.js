@@ -1,15 +1,18 @@
+import { ResetStreakInputData } from "../ResetStreak/ResetStreakInputData.js";
 import { ListUsersInputBoundary } from "./ListUsersInputBoundary.js";
 import { ListUsersOutputData } from "./ListUsersOutputData.js";
 
 export class ListUsersInteractor extends ListUsersInputBoundary {
-    constructor({ dataAccess, outputBoundary }) {
+    constructor({ dataAccess, resetStreak, outputBoundary }) {
         super();
         this.dataAccess = dataAccess;
+        this.resetStreak = resetStreak;
         this.outputBoundary = outputBoundary;
     }
 
     async execute() {
         try {
+            await this.resetStreak.execute(new ResetStreakInputData());
             const users = await this.dataAccess.findAll();
             const outputData = new ListUsersOutputData({
                 users: users.map((user) => ({

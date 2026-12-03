@@ -4,7 +4,7 @@ import { ListUsersController } from "../interface_adapters/controllers/ListUsers
 import { ListUsersPresenter } from "../interface_adapters/presenters/ListUsersPresenter.js";
 import { ListUsersViewModel } from "../interface_adapters/viewModels/ListUsersViewModel.js";
 
-export function createListUsersRoute({ dataAccess }) {
+export function createListUsersRoute({ dataAccess, resetStreak }) {
     const router = express.Router();
 
     router.get("/", async (_req, res, next) => {
@@ -13,6 +13,7 @@ export function createListUsersRoute({ dataAccess }) {
             const presenter = new ListUsersPresenter(viewModel);
             const interactor = new ListUsersInteractor({
                 dataAccess,
+                resetStreak,
                 outputBoundary: presenter,
             });
             const controller = new ListUsersController(interactor);
