@@ -1,18 +1,20 @@
+const moduleWeight = {
+    compliance: 0.2,
+    process: 0.2,
+    communication: 0.2,
+    efficiency: 0.2,
+    outcome: 0.2,
+};
+
+const moodThreshold = {
+    angry: [0, 40],
+    frustrated: [40, 75],
+    calm: [75, null],
+};
+
 export const exampleModules = [
     {
         module_id: "conflict_resolution",
-        moduleWeight: {
-            compliance: 0.2,
-            process: 0.2,
-            communication: 0.2,
-            efficiency: 0.2,
-            outcome: 0.2,
-        },
-        moodThreshold: {
-            angry: [0, 40],
-            frustrated: [40, 75],
-            calm: [75, null],
-        },
         title: "Conflict Resolution",
         description:
             "Learn how to respond when a customer is upset or frustrated.",
@@ -65,7 +67,7 @@ export const exampleModules = [
             "Help customers choose, change, or cancel services with confidence.",
         lessons: ["change_plan", "cancel_service"],
     },
-];
+].map((module) => ({ moduleWeight, moodThreshold, ...module }));
 
 // Each scenario has its own request and next step, with a shared three-stage
 // conversation shape matching the original lesson below.

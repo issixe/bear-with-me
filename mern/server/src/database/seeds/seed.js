@@ -19,13 +19,22 @@ async function seedDatabase() {
         await client.connect();
 
         const db = client.db("bear_db");
+        const customLessonIds = {
+            $nin: exampleLessons.map(({ lesson_id }) => lesson_id),
+        };
+
+        await db.collection("lessons").deleteMany({ lesson_id: customLessonIds });
+        await db.collection("modules").updateMany(
+            { lessons: { $type: "array" } },
+            { $pull: { lessons: customLessonIds } },
+        );
 
         for (const module of exampleModules) {
             await db
                 .collection("modules")
-                .updateOne(
+                .replaceOne(
                     { module_id: module.module_id },
-                    { $set: module },
+                    module,
                     { upsert: true },
                 );
         }
@@ -33,9 +42,9 @@ async function seedDatabase() {
         for (const lesson of exampleLessons) {
             await db
                 .collection("lessons")
-                .updateOne(
+                .replaceOne(
                     { lesson_id: lesson.lesson_id },
-                    { $set: lesson },
+                    lesson,
                     { upsert: true },
                 );
         }
