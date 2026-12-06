@@ -5,6 +5,12 @@ function toDateKey(date) {
     return `${year}-${month}-${day}`;
 }
 
+function getYesterdayDateKey(date) {
+    const yesterday = new Date(date);
+    yesterday.setDate(yesterday.getDate() - 1);
+    return toDateKey(yesterday);
+}
+
 export function getWeekStartDateKey(date = new Date()) {
     if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
         throw new RangeError("Week start requires a valid Date");
@@ -21,7 +27,7 @@ export class User {
         userId = null,
         username = null,
         totalPoints = 0,
-        completedModules = [],
+        completedLessonIds = [],
         streak = 0,
         lastActivity = null,
         lessonScores = {},
@@ -30,16 +36,41 @@ export class User {
         this.userId = userId;
         this.username = username;
         this.totalPoints = totalPoints;
-        this.completedModules = [...completedModules];
+        this.completedLessonIds = [...completedLessonIds];
         this.streak = streak;
         this.lastActivity = lastActivity;
         this.lessonScores = { ...lessonScores };
         this.pointsWeekStart = pointsWeekStart;
     }
 
-    recordLessonCompletion({ sessionId, sessionScore, date = new Date() }) {
+    resetStreak(date = new Date()) {
+        if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
+            throw new RangeError("Streak date must be a valid Date");
+        }
+
+        if (
+            this.streak > 0 &&
+            this.lastActivity &&
+            this.lastActivity < getYesterdayDateKey(date)
+        ) {
+            this.streak = 0;
+            return true;
+        }
+
+        return false;
+    }
+
+    recordLessonCompletion({
+        sessionId,
+        lessonId,
+        sessionScore,
+        date = new Date(),
+    }) {
         if (!sessionId) {
             throw new Error("Session ID is required");
+        }
+        if (!lessonId) {
+            throw new Error("Lesson ID is required");
         }
         if (!Number.isFinite(sessionScore) || sessionScore < 0) {
             throw new RangeError("Session score must be a non-negative number");
@@ -49,9 +80,7 @@ export class User {
         }
 
         const today = toDateKey(date);
-        const yesterdayDate = new Date(date);
-        yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-        const yesterday = toDateKey(yesterdayDate);
+        const yesterday = getYesterdayDateKey(date);
 
         if (this.lastActivity === yesterday) {
             this.streak += 1;
@@ -70,5 +99,9 @@ export class User {
         const previousScore = this.lessonScores[sessionId] ?? 0;
         this.totalPoints += sessionScore - previousScore;
         this.lessonScores[sessionId] = sessionScore;
+
+        if (!this.completedLessonIds.includes(lessonId)) {
+            this.completedLessonIds.push(lessonId);
+        }
     }
 }

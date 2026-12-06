@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useServices } from "../context/ServicesContext";
 
-export function useLeaderboard(topCount = 5) {
+export function useLeaderboard() {
   const { leaderboardService } = useServices();
   const [result, setResult] = useState({
     requestKey: null,
@@ -10,13 +10,13 @@ export function useLeaderboard(topCount = 5) {
     error: null,
   });
   const [reloadToken, setReloadToken] = useState(0);
-  const requestKey = `${topCount}:${reloadToken}`;
+  const requestKey = `${reloadToken}`;
 
   useEffect(() => {
     let cancelled = false;
 
     leaderboardService
-      .getWeeklyLeaderboard(topCount)
+      .getWeeklyLeaderboard()
       .then((entries) => {
         if (!cancelled) {
           setResult({ requestKey, entries, loading: false, error: null });
@@ -31,7 +31,7 @@ export function useLeaderboard(topCount = 5) {
     return () => {
       cancelled = true;
     };
-  }, [topCount, leaderboardService, requestKey]);
+  }, [leaderboardService, requestKey]);
 
   const refetch = useCallback(() => {
     setReloadToken((n) => n + 1);
