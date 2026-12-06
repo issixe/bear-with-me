@@ -1,36 +1,37 @@
-import { useState } from "react";
-import streakIcon from "../../assets/streakIcon.png";
+import { useEffect, useRef, useState } from "react";
+import streakIcon from "../../assets/streak.png";
+import LeaderboardRows from "../components/ui/LeaderboardRows";
 import { useAddLesson } from "../hooks/useAddLesson";
 import { useLeaderboard } from "../hooks/useLeaderboard";
+import { useAllUsers } from "../hooks/useUsers";
 
-const sampleEmployees = [
-  { name: "Edward", streak: 5, avatarColor: "bg-[#e6daf8]" },
-  { name: "Steve", streak: 3, avatarColor: "bg-[#f6dc9a]" },
-  { name: "Dave", streak: 3, avatarColor: "bg-[#c5dfb3]" },
-  { name: "Amber", streak: 4, avatarColor: "bg-[#bcd9ee]" },
-  { name: "Kim", streak: 3, avatarColor: "bg-[#bcd9ee]" },
-  { name: "Ove", streak: 8, avatarColor: "bg-[#efd1b8]" },
-  { name: "Kate", streak: 2, avatarColor: "bg-[#efd1b8]" },
-  { name: "Dorian", streak: 1, avatarColor: "bg-[#e6daf8]" },
+const avatarColors = [
+  "bg-[#e6daf8]",
+  "bg-[#f6dc9a]",
+  "bg-[#c5dfb3]",
+  "bg-[#bcd9ee]",
+  "bg-[#efd1b8]",
 ];
-
-const employeeAvatarColors = new Map(
-  sampleEmployees.map(({ name, avatarColor }) => [name, avatarColor]),
-);
-
-const rankColors = ["text-[#956000]", "text-[#62685f]", "text-[#925d36]"];
-const tabs = ["Homepage", "Settings", "Profile"];
 
 const fileInputs = [
   { id: "past-conversations", label: "Upload past conversations" },
 ];
 
+const defaultFontStyle = { fontFamily: "system-ui, sans-serif" };
+
 export default function Admin() {
-  const [activeTab, setActiveTab] = useState("Homepage");
-  const { entries, loading, error } = useLeaderboard(5);
-  const isHomepage = activeTab === "Homepage";
+  const { entries, loading, error } = useLeaderboard();
+  const {
+    users: employees,
+    loading: employeesLoading,
+    error: employeesError,
+  } = useAllUsers();
   const { status, message, uploading, uploadLessonFile, reset } =
     useAddLesson();
+  const [employeeListScrolling, setEmployeeListScrolling] = useState(false);
+  const employeeListScrollTimeout = useRef(null);
+
+  useEffect(() => () => clearTimeout(employeeListScrollTimeout.current), []);
 
   function handleLessonFile(event) {
     const file = event.target.files?.[0];
@@ -39,179 +40,160 @@ export default function Admin() {
     uploadLessonFile(file);
   }
 
-  return (
-    <main className="flex min-h-dvh w-full text-[#24413B]">
-      <aside className="sticky top-0 min-h-dvh w-48 shrink-0 self-start border-r border-stone-200 bg-white p-4">
-        <nav className="flex flex-col gap-2">
-          {tabs.map((label) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setActiveTab(label)}
-              className={`rounded-lg px-3 py-2 text-left ${
-                activeTab === label
-                  ? "bg-[var(--selection)] font-bold text-[var(--selection-text)]"
-                  : "hover:bg-[var(--selection)]"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-      </aside>
+  function handleEmployeeListScroll() {
+    setEmployeeListScrolling(true);
+    clearTimeout(employeeListScrollTimeout.current);
+    employeeListScrollTimeout.current = setTimeout(
+      () => setEmployeeListScrolling(false),
+      700,
+    );
+  }
 
-      <div className="min-w-0 flex-1 bg-[var(--background)]">
-        <div className="mx-auto max-w-3xl px-10 py-8">
-          <h1 className="mb-8 text-3xl font-extrabold">Admin Page</h1>
-          <div
-            className={
-              isHomepage
-                ? "grid items-start gap-6 grid-cols-[minmax(0,1fr)_220px]"
-                : "hidden"
-            }
+  return (
+    <div>
+      <h1 className="mb-8 text-3xl font-extrabold">Admin Page</h1>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <section
+          id="employee-overview"
+          className="rounded-2xl border border-stone-200 bg-white p-5"
+        >
+          <h2 className="mb-3 text-xl font-extrabold">Employee Overview</h2>
+          <ul
+            onScroll={handleEmployeeListScroll}
+            className={`auto-hide-scrollbar max-h-[17.5rem] divide-y divide-stone-100 overflow-y-auto border-t border-stone-200 ${
+              employeeListScrolling ? "is-scrolling" : ""
+            }`}
           >
-            <section id="employee-overview">
-              <h2 className="mb-3 text-xl font-extrabold">Employee Overview</h2>
-              <ul className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-                {sampleEmployees.map(({ name, streak, avatarColor }) => (
+            {employeesLoading ? (
+              <li className="px-4 py-4 text-sm text-stone-500">
+                Loading employees...
+              </li>
+            ) : employeesError ? (
+              <li className="px-4 py-4">
+                <p role="alert" className="text-sm text-red-700">
+                  {employeesError.message || "Could not load employees."}
+                </p>
+              </li>
+            ) : employees.length === 0 ? (
+              <li className="px-4 py-4 text-sm text-stone-500">
+                No employees found.
+              </li>
+            ) : (
+              employees.map(({ userId, username, streak }, index) => {
+                const name = username || "Unknown User";
+                const currentStreak = streak ?? 0;
+
+                return (
                   <li
-                    key={name}
-                    className="flex items-center gap-2 text-sm text-[#242824]"
+                    key={userId}
+                    className="grid min-h-14 grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2"
                   >
                     <span
-                      className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold text-[#24413B] ${avatarColor}`}
+                      className={`grid size-10 shrink-0 place-items-center rounded-full text-base font-bold text-[#24413B] ${avatarColors[index % avatarColors.length]}`}
                     >
-                      {name[0]}
+                      {name.charAt(0).toUpperCase()}
+                    </span>
+                    <span className="min-w-0 break-words text-lg font-bold text-[#333]">
+                      {name}
                     </span>
                     <span
-                      className="flex items-center gap-0.5 font-bold text-[var(--streak-dark)]"
-                      title={`${streak}-day streak`}
+                      className="flex items-center gap-1 whitespace-nowrap text-lg font-normal text-stone-500"
+                      title={`${currentStreak}-day streak`}
                     >
                       <img
                         src={streakIcon}
                         alt=""
-                        className="size-4 object-contain"
+                        className="size-5 object-contain"
                       />
-                      {streak}
+                      {currentStreak}
                     </span>
-                    {name}
                   </li>
-                ))}
-              </ul>
-            </section>
-
-            <section>
-              <h2 className="mb-3 text-xl font-extrabold">Leaderboard</h2>
-              {loading ? (
-                <p className="rounded-lg bg-[#e2e6dc] px-4 py-2.5 text-sm">
-                  Loading leaderboard...
-                </p>
-              ) : error ? (
-                <p
-                  className="rounded-lg bg-[#e2e6dc] px-4 py-2.5 text-sm text-red-700"
-                  role="alert"
-                >
-                  {error.message || "Could not load leaderboard"}
-                </p>
-              ) : entries.length ? (
-                <ol className="space-y-2 rounded-lg bg-[#e2e6dc] px-4 py-2.5">
-                  {entries.map(
-                    ({ userId, username, totalPoints, rank }, index) => (
-                      <li
-                        key={userId}
-                        className="flex items-center gap-2 text-xs text-[#242824]"
-                      >
-                        <span
-                          className={`w-3 shrink-0 font-bold ${rankColors[index] ?? "text-[#287f6e]"}`}
-                        >
-                          {rank ?? index + 1}
-                        </span>
-                        <span
-                          className={`grid size-7 shrink-0 place-items-center rounded-full font-bold text-[#24413B] ${employeeAvatarColors.get(username) ?? "bg-[var(--selection)]"}`}
-                        >
-                          {username[0]}
-                        </span>
-                        <span className="min-w-0 flex-1 break-words">
-                          {username}
-                        </span>
-                        <span className="shrink-0 font-semibold tabular-nums">
-                          {totalPoints} pts
-                        </span>
-                      </li>
-                    ),
-                  )}
-                </ol>
-              ) : (
-                <p className="rounded-lg bg-[#e2e6dc] px-4 py-2.5 text-sm">
-                  No points recorded this week yet.
-                </p>
-              )}
-            </section>
-          </div>
-
-          <section
-            id="custom-lesson"
-            hidden={!isHomepage}
-            className="mt-14 space-y-4"
-          >
-            <h2 className="text-xl font-extrabold">Add Custom Lesson</h2>
-            <label className="flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-lg border border-[#ccd5ce] bg-[var(--selection)] px-3 py-3 text-[#242824]">
-              <span className="text-xl">Submit custom lesson</span>
-              <input
-                type="file"
-                accept=".json,application/json"
-                onChange={handleLessonFile}
-                disabled={uploading}
-                className="ml-auto block w-60 max-w-full cursor-pointer text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:bg-white file:px-3 file:py-2 file:font-semibold disabled:cursor-wait disabled:opacity-60"
-              />
-            </label>
-
-            {status !== "idle" && (
-              <p
-                role={status === "error" ? "alert" : "status"}
-                className={`text-sm ${
-                  status === "error"
-                    ? "text-red-700"
-                    : status === "success"
-                      ? "font-semibold text-[var(--selection-text)]"
-                      : "text-stone-500"
-                }`}
-              >
-                {message}
-              </p>
+                );
+              })
             )}
-            {fileInputs.map(({ id, label }) => (
-              <label
-                key={id}
-                className="flex min-h-16 flex-wrap items-center justify-between gap-3 rounded-lg border border-[#ccd5ce] bg-[var(--selection)] px-3 py-3 text-[#242824]"
-              >
-                <span className="text-xl">{label}</span>
-                <input
-                  type="file"
-                  className="ml-auto block w-60 max-w-full cursor-pointer text-sm file:mr-3 file:cursor-pointer file:rounded-lg file:bg-white file:px-3 file:py-2 file:font-semibold"
-                />
-              </label>
-            ))}
-            <details className="group rounded-lg border border-[#ccd5ce] bg-[var(--selection)] text-[#242824]">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 px-3 py-3 text-xl">
-                Returned worst conversations
-                <span className="mr-1 size-2.5 shrink-0 rotate-45 border-b-2 border-r-2 group-open:rotate-[225deg]" />
-              </summary>
-              <p className="px-3 pb-3 text-sm text-stone-600">
-                No results available yet.
-              </p>
-            </details>
-          </section>
-          {!isHomepage && (
-            <section>
-              <h2 className="text-xl font-extrabold">Coming soon</h2>
-              <p className="mt-2 text-sm text-stone-600">
-                No details available yet.
-              </p>
-            </section>
+          </ul>
+        </section>
+
+        <section className="rounded-2xl border border-stone-200 bg-white p-5">
+          <h2 className="mb-3 text-xl font-extrabold">Leaderboard</h2>
+          {loading ? (
+            <p className="px-4 py-2.5 text-sm">Loading leaderboard...</p>
+          ) : error ? (
+            <p className="px-4 py-2.5 text-sm text-red-700" role="alert">
+              {error.message || "Could not load leaderboard"}
+            </p>
+          ) : entries.length ? (
+            <LeaderboardRows entries={entries} maxVisibleRows={5} />
+          ) : (
+            <p className="px-4 py-2.5 text-sm">
+              No points recorded this week yet.
+            </p>
           )}
-        </div>
+        </section>
       </div>
-    </main>
+
+      <section id="custom-lesson" className="mt-12 space-y-4">
+        <h2 className="text-xl font-extrabold">Add Custom Lesson</h2>
+        <label className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition-colors focus-within:border-[var(--selection-text)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <span
+            className="text-lg font-semibold text-[#24413B]"
+            style={defaultFontStyle}
+          >
+            Upload custom lesson
+          </span>
+          <input
+            type="file"
+            accept=".json,application/json"
+            onChange={handleLessonFile}
+            disabled={uploading}
+            className="w-full max-w-[25rem] cursor-pointer text-sm text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[var(--selection)] file:px-4 file:py-2.5 file:font-semibold file:text-[var(--selection-text)] hover:file:bg-[#d7ebdd] disabled:cursor-wait disabled:opacity-60"
+          />
+        </label>
+
+        {status !== "idle" && (
+          <p
+            role={status === "error" ? "alert" : "status"}
+            className={`text-sm ${
+              status === "error"
+                ? "text-red-700"
+                : status === "success"
+                  ? "font-semibold text-[var(--selection-text)]"
+                  : "text-stone-500"
+            }`}
+          >
+            {message}
+          </p>
+        )}
+        {fileInputs.map(({ id, label }) => (
+          <label
+            key={id}
+            className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition-colors focus-within:border-[var(--selection-text)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+          >
+            <span
+              className="text-lg font-semibold text-[#24413B]"
+              style={defaultFontStyle}
+            >
+              {label}
+            </span>
+            <input
+              type="file"
+              className="w-full max-w-[25rem] cursor-pointer text-sm text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[var(--selection)] file:px-4 file:py-2.5 file:font-semibold file:text-[var(--selection-text)] hover:file:bg-[#d7ebdd]"
+            />
+          </label>
+        ))}
+        <details className="group rounded-xl border border-stone-200 bg-white shadow-sm">
+          <summary
+            className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 text-lg font-semibold text-[#24413B]"
+            style={defaultFontStyle}
+          >
+            Lowest rated conversations returned
+            <span className="mr-1 size-2.5 shrink-0 rotate-45 border-b-2 border-r-2 transition-transform group-open:rotate-[225deg]" />
+          </summary>
+          <p className="border-t border-stone-100 px-4 py-3 text-sm text-stone-600">
+            No results available yet.
+          </p>
+        </details>
+      </section>
+    </div>
   );
 }
