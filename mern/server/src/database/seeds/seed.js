@@ -23,30 +23,30 @@ async function seedDatabase() {
             $nin: exampleLessons.map(({ lesson_id }) => lesson_id),
         };
 
-        await db.collection("lessons").deleteMany({ lesson_id: customLessonIds });
-        await db.collection("modules").updateMany(
-            { lessons: { $type: "array" } },
-            { $pull: { lessons: customLessonIds } },
-        );
+        await db
+            .collection("lessons")
+            .deleteMany({ lesson_id: customLessonIds });
+        await db
+            .collection("modules")
+            .updateMany(
+                { lessons: { $type: "array" } },
+                { $pull: { lessons: customLessonIds } },
+            );
 
         for (const module of exampleModules) {
             await db
                 .collection("modules")
-                .replaceOne(
-                    { module_id: module.module_id },
-                    module,
-                    { upsert: true },
-                );
+                .replaceOne({ module_id: module.module_id }, module, {
+                    upsert: true,
+                });
         }
 
         for (const lesson of exampleLessons) {
             await db
                 .collection("lessons")
-                .replaceOne(
-                    { lesson_id: lesson.lesson_id },
-                    lesson,
-                    { upsert: true },
-                );
+                .replaceOne({ lesson_id: lesson.lesson_id }, lesson, {
+                    upsert: true,
+                });
         }
 
         console.log(
