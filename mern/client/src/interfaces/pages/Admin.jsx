@@ -139,7 +139,7 @@ export default function Admin() {
             className="text-lg font-semibold text-[#24413B]"
             style={defaultFontStyle}
           >
-            Submit custom lesson
+            Upload custom lesson
           </span>
           <input
             type="file"

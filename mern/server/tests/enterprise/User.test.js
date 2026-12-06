@@ -52,6 +52,23 @@ test("recordLessonCompletion applies score differences without double-counting s
     assert.equal(user.streak, 4);
 });
 
+test("resetStreak resets stale streaks but keeps current and previous day streaks", () => {
+    const today = new Date(2026, 10, 26, 12);
+    const missedDay = new User({
+        streak: 4,
+        lastActivity: "2026-11-24",
+    });
+    const yesterday = new User({
+        streak: 4,
+        lastActivity: "2026-11-25",
+    });
+
+    assert.equal(missedDay.resetStreak(today), true);
+    assert.equal(missedDay.streak, 0);
+    assert.equal(yesterday.resetStreak(today), false);
+    assert.equal(yesterday.streak, 4);
+});
+
 test("CompleteLessonInteractor delegates progress changes to User and persists both records", async () => {
     const user = new User({
         userId: "user-1",

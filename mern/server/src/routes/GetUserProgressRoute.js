@@ -4,7 +4,7 @@ import { GetUserProgressController } from "../interface_adapters/controllers/Get
 import { GetUserProgressPresenter } from "../interface_adapters/presenters/GetUserProgressPresenter.js";
 import { GetUserProgressViewModel } from "../interface_adapters/viewModels/GetUserProgressViewModel.js";
 
-export function createGetUserProgressRoute({ dataAccess }) {
+export function createGetUserProgressRoute({ dataAccess, resetStreak }) {
     const router = express.Router();
 
     router.get("/:userId/progress", async (req, res, next) => {
@@ -13,6 +13,7 @@ export function createGetUserProgressRoute({ dataAccess }) {
             const presenter = new GetUserProgressPresenter(viewModel);
             const interactor = new GetUserProgressInteractor({
                 dataAccess,
+                resetStreak,
                 outputBoundary: presenter,
             });
             const controller = new GetUserProgressController(interactor);

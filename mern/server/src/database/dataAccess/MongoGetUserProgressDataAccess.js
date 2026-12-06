@@ -18,7 +18,7 @@ export class MongoGetUserProgressDataAccess extends GetUserProgressDataAccess {
             username: user.username,
             totalPoints: user.totalPoints,
             completedLessonIds: user.completedLessonIds ?? [],
-            streak: user.streak,
+            streak: user.streak ?? 0,
         };
     }
 }
