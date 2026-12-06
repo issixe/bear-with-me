@@ -6,11 +6,12 @@
 - Jenny Bian
 - Norah Liu
 - Raymond Wu
+
 ---
 ## Project Description
 ### Domain
-
 Our project lies in the education domain. Specifically, it acts as a training platform for call center agents to improve on their ability to handle high-conflict calls by practicing with dynamic conversation lessons, as well as providing managers with the ability to upload custom lessons.
+
 ---
 ## User Stories
 ### User Story 1
@@ -23,6 +24,7 @@ As a call center agent, I want encouragement to keep on revisiting this app, suc
 As a call center manager, I want to be able to upload a collection of past calls so that I can easily find the worst ones.
 ### User Story 5
 As a call center manager, I want to be able to upload my own custom lessons for agents to complete.
+
 ---
 ## Use Cases
 ### Use Case 1: List Modules
@@ -205,6 +207,7 @@ As a call center manager, I want to be able to upload my own custom lessons for 
 - The system displays an error message and does not add the lesson to the database
 2a. The lessonId is already in the database
 - The system displays an error message and does not add the lesson to the database
+
 ---
 ## Minimal Viable Product (MVP)
 | Team Member | MVP Use Case |
@@ -214,6 +217,7 @@ As a call center manager, I want to be able to upload my own custom lessons for 
 | Jenny | Use Cases 1 and 2 |
 | Norah | Use Case 4 |
 | Raymond | Use Cases 6 and 10 |
+
 ---
 ## Entities
 ### Entity 1
@@ -286,12 +290,14 @@ As a call center manager, I want to be able to upload my own custom lessons for 
 **Relevant methods:**
 - resetStreak(date)
 - recordLessonCompletion(sessionId, lessonId, sessionScore, date)
+
 ---
 ## API Usage
 **API Name:** MongoDB Query API
 **Documentation:** [Link](https://www.mongodb.com/docs/manual/query-api/)
 **How it is used in the program:**
 The program uses the MongoDB Atlas database to store lessons, modules, sessions, and users. The database is accessed using the API, so evidence of successful use of this API can be found in the data access objects.
+
 ---
 ## How to Run
 **Prerequisites:** Git, Node.js 18+, npm, and a MongoDB Atlas connection string (or local MongoDB).
@@ -362,6 +368,7 @@ Go to `http://localhost:5173/admin` (same frontend, `/admin` route) to:
 - **Find the worst conversations:** upload a JSON file of conversations and the app shows the 3 worst ones.
 - **Create a custom lesson:** fill in the lesson details and it appears on the homepage for agents.
 - View the employee dashboard and leaderboard.
+
 ---
 ## Notes
 Sample files for testing the FindWorstCalls use case and AddLesson use case can be found under the ``sample_uploads`` folder.
