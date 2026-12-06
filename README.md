@@ -9,6 +9,7 @@
 ---
 ## Project Description
 ### Domain
+
 Our project lies in the education domain. Specifically, it acts as a training platform for call center agents to improve on their ability to handle high-conflict calls by practicing with dynamic conversation lessons, as well as providing managers with the ability to upload custom lessons.
 ---
 ## User Stories
