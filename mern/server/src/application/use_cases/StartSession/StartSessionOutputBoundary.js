@@ -11,11 +11,11 @@
 //    and available answer options without their scores.
 
 export class StartSessionOutputBoundary {
-  async prepareSuccessView(_outputData) {
-    throw new Error("prepareSuccessView not implemented");
-  }
+    async prepareSuccessView(_outputData) {
+        throw new Error("prepareSuccessView not implemented");
+    }
 
-  async prepareFailView(_error_msg, _error_code) {
-    throw new Error("prepareFailView not implemented");
-  }
+    async prepareFailView(_error_msg, _error_code) {
+        throw new Error("prepareFailView not implemented");
+    }
 }
