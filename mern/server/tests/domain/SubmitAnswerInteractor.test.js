@@ -1,12 +1,11 @@
-import test from "node:test";
 import assert from "node:assert/strict";
+import test from "node:test";
+import { SubmitAnswerInputData } from "../../src/application/use_cases/SubmitAnswer/SubmitAnswerInputData.js";
+import { SubmitAnswerInteractor } from "../../src/application/use_cases/SubmitAnswer/SubmitAnswerInteractor.js";
+import { SubmitAnswerOutputData } from "../../src/application/use_cases/SubmitAnswer/SubmitAnswerOutputData.js";
 import { Lesson } from "../../src/enterprise/entities/Lesson.js";
 import { Module } from "../../src/enterprise/entities/Module.js";
 import { Session } from "../../src/enterprise/entities/Session.js";
-import { SubmitAnswerInteractor } from "../../src/application/use_cases/SubmitAnswer/SubmitAnswerInteractor.js";
-import { SubmitAnswerInputData } from "../../src/application/use_cases/SubmitAnswer/SubmitAnswerInputData.js";
-import { SubmitAnswerOutputData } from "../../src/application/use_cases/SubmitAnswer/SubmitAnswerOutputData.js";
-
 
 // Create the interactor with mock data access and presenter for testing
 
@@ -34,10 +33,15 @@ function setup({ module = null, lesson = null, session = null } = {}) {
     };
 
     const interactor = new SubmitAnswerInteractor(dataAccess, presenter);
-    return { dataAccess, presenter, interactor, getSavedSession: () => savedSession };
+    return {
+        dataAccess,
+        presenter,
+        interactor,
+        getSavedSession: () => savedSession,
+    };
 }
 
-// create a mock lesson with two stages opening and closing 
+// create a mock lesson with two stages opening and closing
 
 function createLesson() {
     return new Lesson({
@@ -60,7 +64,10 @@ function createLesson() {
                 customerResponses: { calm: "Thank you." },
                 nextStage: null,
                 answers: {
-                    B: { text: "Closing answer", scores: { communication: 20 } },
+                    B: {
+                        text: "Closing answer",
+                        scores: { communication: 20 },
+                    },
                 },
                 pipWords: "Lesson complete!",
             },
@@ -68,7 +75,7 @@ function createLesson() {
     });
 }
 
-// create a mock module with one lesson, default weights and default mood thresholds. 
+// create a mock module with one lesson, default weights and default mood thresholds.
 function createModule(weights = { communication: 1 }) {
     const module = new Module({
         moduleId: "module1",
@@ -83,7 +90,7 @@ function createModule(weights = { communication: 1 }) {
     return module;
 }
 
-// test 1: test submitting a valid answer will update the session attribute 
+// test 1: test submitting a valid answer will update the session attribute
 
 test("submitting an answer updates the session and prepares success output", async () => {
     const session = new Session({
@@ -101,7 +108,13 @@ test("submitting an answer updates the session and prepares success output", asy
     });
 
     const output = await interactor.execute(
-        new SubmitAnswerInputData("agent1", "session1", "opening", "A", "module1"),
+        new SubmitAnswerInputData(
+            "agent1",
+            "session1",
+            "opening",
+            "A",
+            "module1",
+        ),
     );
 
     assert.ok(output instanceof SubmitAnswerOutputData);
@@ -133,7 +146,13 @@ test("submitting the final answer completes the session", async () => {
     });
 
     const output = await interactor.execute(
-        new SubmitAnswerInputData("agent1", "session1", "closing", "B", "module1"),
+        new SubmitAnswerInputData(
+            "agent1",
+            "session1",
+            "closing",
+            "B",
+            "module1",
+        ),
     );
 
     assert.equal(output.cScore, 100);
@@ -155,12 +174,23 @@ test("missing module rejects with a clear error", async () => {
         stage: "opening",
         customerMood: "angry",
     });
-    const { interactor } = setup({ session, lesson: createLesson(), module: null });
+    const { interactor } = setup({
+        session,
+        lesson: createLesson(),
+        module: null,
+    });
 
     await assert.rejects(
-        () => interactor.execute(
-            new SubmitAnswerInputData("agent1", "session1", "opening", "A", "missing"),
-        ),
+        () =>
+            interactor.execute(
+                new SubmitAnswerInputData(
+                    "agent1",
+                    "session1",
+                    "opening",
+                    "A",
+                    "missing",
+                ),
+            ),
         /Module with ID missing not found/,
     );
 });
@@ -180,9 +210,16 @@ test("lesson outside the selected module rejects with a clear error", async () =
     const { interactor } = setup({ session, lesson: createLesson(), module });
 
     await assert.rejects(
-        () => interactor.execute(
-            new SubmitAnswerInputData("agent1", "session1", "opening", "A", "module1"),
-        ),
+        () =>
+            interactor.execute(
+                new SubmitAnswerInputData(
+                    "agent1",
+                    "session1",
+                    "opening",
+                    "A",
+                    "module1",
+                ),
+            ),
         /Lesson with ID lesson1 is not found in module/,
     );
 });
@@ -203,15 +240,22 @@ test("module weights must add up to 1.0", async () => {
     });
 
     await assert.rejects(
-        () => interactor.execute(
-            new SubmitAnswerInputData("agent1", "session1", "opening", "A", "module1"),
-        ),
+        () =>
+            interactor.execute(
+                new SubmitAnswerInputData(
+                    "agent1",
+                    "session1",
+                    "opening",
+                    "A",
+                    "module1",
+                ),
+            ),
         /Weights must add up to 1.0/,
     );
     assert.equal(getSavedSession(), null);
 });
 
-// create a mock session to test  
+// create a mock session to test
 
 function createSession(cScore = 0) {
     return new Session({
@@ -225,7 +269,13 @@ function createSession(cScore = 0) {
 }
 
 function openingAnswerInput() {
-    return new SubmitAnswerInputData("agent1", "session1", "opening", "A", "module1");
+    return new SubmitAnswerInputData(
+        "agent1",
+        "session1",
+        "opening",
+        "A",
+        "module1",
+    );
 }
 
 // test 6: test submitting an answer with a missing session rejects with a clear error
@@ -236,10 +286,10 @@ test("missing session rejects with a clear error", async () => {
         module: createModule(),
     });
 
-    await assert.rejects(
-        () => interactor.execute(openingAnswerInput()),
-        { name: "Error", message: "Session not found" },
-    );
+    await assert.rejects(() => interactor.execute(openingAnswerInput()), {
+        name: "Error",
+        message: "Session not found",
+    });
     assert.equal(getSavedSession(), null);
 });
 
@@ -268,23 +318,32 @@ test("customer mood uses the updated total at the threshold boundary", async (t)
         { earnedScore: 30, expectedMood: "calm" },
         { earnedScore: 31, expectedMood: "calm" },
     ]) {
-        await t.test(`total score ${20 + earnedScore} produces ${expectedMood}`, async () => {
-            const lesson = createLesson();
-            lesson.stages.opening.answers.A.scores.communication = earnedScore;
-            lesson.stages.closing.customerResponses.angry = "I still need help.";
-            const { interactor, getSavedSession } = setup({
-                session: createSession(20),
-                lesson,
-                module: createModule(),
-            });
+        await t.test(
+            `total score ${20 + earnedScore} produces ${expectedMood}`,
+            async () => {
+                const lesson = createLesson();
+                lesson.stages.opening.answers.A.scores.communication =
+                    earnedScore;
+                lesson.stages.closing.customerResponses.angry =
+                    "I still need help.";
+                const { interactor, getSavedSession } = setup({
+                    session: createSession(20),
+                    lesson,
+                    module: createModule(),
+                });
 
-            const output = await interactor.execute(openingAnswerInput());
+                const output = await interactor.execute(openingAnswerInput());
 
-            assert.equal(output.customerMood, expectedMood);
-            assert.equal(getSavedSession().customerMood, expectedMood);
-            assert.equal(output.customerResponse,
-                expectedMood === "calm" ? "Thank you." : "I still need help.");
-        });
+                assert.equal(output.customerMood, expectedMood);
+                assert.equal(getSavedSession().customerMood, expectedMood);
+                assert.equal(
+                    output.customerResponse,
+                    expectedMood === "calm"
+                        ? "Thank you."
+                        : "I still need help.",
+                );
+            },
+        );
     }
 });
 
@@ -330,7 +389,13 @@ test("pipWords comes from the next stage, or the final stage on completion", asy
     assert.equal(nextOutput.isFinished, false);
 
     const finalOutput = await interactor.execute(
-        new SubmitAnswerInputData("agent1", "session1", "closing", "B", "module1"),
+        new SubmitAnswerInputData(
+            "agent1",
+            "session1",
+            "closing",
+            "B",
+            "module1",
+        ),
     );
     assert.equal(finalOutput.pipWords, "Closing tip");
     assert.equal(finalOutput.isFinished, true);
@@ -339,13 +404,13 @@ test("pipWords comes from the next stage, or the final stage on completion", asy
 // test 11: invalid scoring must reject before changing or saving the session
 test("invalid scoring rejects without saving or changing session progress", async (t) => {
     const cases = [
-        ...[-1, 101, NaN, Infinity].map(score => ({
+        ...[-1, 101, NaN, Infinity].map((score) => ({
             name: `invalid score ${score}`,
             scores: { communication: score },
             weights: { communication: 1 },
             error: /Invalid score value for communication/,
         })),
-        ...[-1, NaN, Infinity].map(weight => ({
+        ...[-1, NaN, Infinity].map((weight) => ({
             name: `invalid weight ${weight}`,
             scores: { communication: 80 },
             weights: { communication: weight },
@@ -376,7 +441,10 @@ test("invalid scoring rejects without saving or changing session progress", asyn
                 module: createModule(weights),
             });
 
-            await assert.rejects(() => interactor.execute(openingAnswerInput()), error);
+            await assert.rejects(
+                () => interactor.execute(openingAnswerInput()),
+                error,
+            );
             assert.equal(getSavedSession(), null);
             assert.equal(session.cScore, 20);
             assert.equal(session.stage, "opening");
