@@ -4,7 +4,7 @@
 // 3. Save the lesson and add it to the Custom Lessons module.
 // 4. Report the new lesson id.
 
-import { Lesson } from "../../../enterprise/entities/lesson.js";
+import { Lesson } from "../../../enterprise/entities/Lesson.js";
 import { AddLessonInputBoundary } from "./AddLessonInputBoundary.js";
 import { AddLessonOutputData } from "./AddLessonOutputData.js";
 

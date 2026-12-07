@@ -6,25 +6,29 @@ export class StartSessionPresenter extends StartSessionOutputBoundary {
         this.viewModel = viewModel;
     }
 
-    prepareSuccessView(outputData) {
+    prepareSuccessView(out) {
         this.viewModel.httpStatus = 200;
         this.viewModel.body = {
-            sessionId: outputData.sessionId,
-            lessonId: outputData.lessonId,
-            title: outputData.title,
-            moduleId: outputData.moduleId,
-            moduleTitle: outputData.moduleTitle,
-            stageCount: outputData.stageCount,
-            stage: outputData.stage,
-            customerMood: outputData.customerMood,
-            customerResponse: outputData.customerResponse,
-            pipWords: outputData.pipWords,
-            options: outputData.options,
+            sessionId: out.sessionId,
+            lessonId: out.lessonId,
+            title: out.title,
+            moduleId: out.moduleId,
+            moduleTitle: out.moduleTitle,
+            stageCount: out.stageCount,
+            stage: out.stage,
+            customerMood: out.customerMood,
+            customerResponse: out.customerResponse,
+            pipWords: out.pipWords,
+            options: out.options,
         };
     }
 
-    prepareFailView(msg) {
-        this.viewModel.httpStatus = 404;
-        this.viewModel.body = { error: msg };
+    prepareFailView(message, code = "INVALID_INPUT") {
+        const statusByCode = {
+            INVALID_INPUT: 400,
+            NOT_FOUND: 404,
+        };
+        this.viewModel.httpStatus = statusByCode[code] ?? 400;
+        this.viewModel.body = { error: message, code };
     }
 }

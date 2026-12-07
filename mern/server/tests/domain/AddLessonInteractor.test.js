@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { AddLessonInteractor } from "../../src/application/use_cases/AddLesson/AddLessonInteractor.js";
 import { AddLessonInputData } from "../../src/application/use_cases/AddLesson/AddLessonInputData.js";
 import { AddLessonOutputData } from "../../src/application/use_cases/AddLesson/AddLessonOutputData.js";
-import { Lesson } from "../../src/enterprise/entities/lesson.js";
+import { Lesson } from "../../src/enterprise/entities/Lesson.js";
 import { createLessonValidationChain } from "../../src/enterprise/services/CreateLessonValidationChain.js";
 import { validLessonInput } from "./LessonFixture.js";
 
