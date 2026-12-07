@@ -41,7 +41,7 @@
           }
         }
       },
-      "pipWords": "",
+      "pipWords": "You got this!",
       "next_stage": "investigation"
     },
     "investigation": {
@@ -82,7 +82,7 @@
           }
         }
       },
-      "pipWords": "",
+      "pipWords": "Good job!",
       "next_stage": "resolution"
     },
     "resolution": {
@@ -123,7 +123,7 @@
           }
         }
       },
-      "pipWords": "",
+      "pipWords": "Nice work!",
       "next_stage": null
     }
   }
