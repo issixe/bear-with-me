@@ -28,8 +28,12 @@ export class SubmitAnswerInteractor extends SubmitAnswerInputBoundary {
             inputData.sessionId,
         );
 
-        // Validate user ownership of the session, sessions status, and stageID.
-        // this.validateSubmission(session, inputData);
+        if (!session) {
+            throw new Error("Session not found");
+        }
+
+        // Validate user ownership of the session, session status, and stage ID.
+        this.validateSubmission(session, inputData);
 
         // Calculate the answer's score and update user cScore
         const module = await this.dataAccess.findModuleById(inputData.moduleId); // Load the module to get the weights
@@ -72,9 +76,9 @@ export class SubmitAnswerInteractor extends SubmitAnswerInputBoundary {
         session.updateCustomerMood(moodThreshold); // Assuming this method is in session entity
 
         if (nextStage === null) {
-            // When we reach the final stage, update completed and get pipwords.
+            // When we finish the final stage, update completed and get its final Pip words.
             session.endSession("completed");
-            pipWords = lesson.getPipWords(currentStage);
+            pipWords = lesson.getFinalPipWords(currentStage);
         } else {
             session.updateStage(nextStage);
             pipWords = lesson.getPipWords(nextStage);
@@ -118,20 +122,20 @@ export class SubmitAnswerInteractor extends SubmitAnswerInputBoundary {
     /**
      * Validate ownership, session status, and the submitted stage.
      */
-    // validateSubmission(session, inputData) {
-    // if (!session) {
-    // throw new Error("Session not found");
-    // }
-    // if (session.agentId !== inputData.userId) {
-    // throw new Error("User does not own this session");
-    // }
-    // if (session.status !== "in_progress") {
-    // throw new Error("Session is not in progress");
-    // }
-    // if (session.stage !== inputData.stageId) {
-    //  throw new Error("Session is not in the correct stage");
-    //  }
-    //  }
+    validateSubmission(session, inputData) {
+        if (!session) {
+            throw new Error("Session not found");
+        }
+        if (session.userId !== inputData.userId) {
+            throw new Error("User does not own this session");
+        }
+        if (session.status !== "in_progress") {
+            throw new Error("Session is not in progress");
+        }
+        if (session.stage !== inputData.stageId) {
+            throw new Error("Session is not in the correct stage");
+        }
+    }
 
     /**
      * Calculate the score based on the answer's scores and the module's weights.

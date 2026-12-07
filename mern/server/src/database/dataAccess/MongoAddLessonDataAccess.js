@@ -23,6 +23,7 @@ export class MongoAddLessonDataAccess extends AddLessonDataAccess {
                         answers: stage.answers,
                         next_stage: stage.nextStage,
                         pipWords: stage.pipWords,
+                        finalPipWords: stage.finalPipWords,
                     },
                 ]),
             ),
