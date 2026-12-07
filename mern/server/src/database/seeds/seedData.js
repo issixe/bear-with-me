@@ -213,7 +213,8 @@ function createSampleLesson([lesson_id, title, request, nextStep]) {
                     B: answer("You will have to try again later.", 35),
                     C: answer("That does not sound like our problem.", 10),
                 },
-                pipWords: "",
+                pipWords:
+                    "You've got this! Start by acknowledging the customer's concern.",
                 next_stage: "investigation",
             },
             investigation: {
@@ -230,7 +231,7 @@ function createSampleLesson([lesson_id, title, request, nextStep]) {
                     B: answer(nextStep, 95),
                     C: answer("Try checking the website yourself.", 35),
                 },
-                pipWords: "",
+                pipWords: "Keep it up! Give the customer a clear next step.",
                 next_stage: "resolution",
             },
             resolution: {
@@ -247,7 +248,8 @@ function createSampleLesson([lesson_id, title, request, nextStep]) {
                         95,
                     ),
                 },
-                pipWords: "",
+                pipWords:
+                    "You're almost there! Confirm what the customer can expect.",
                 next_stage: null,
             },
         },
