@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import test from "node:test";
 import { StartSessionInteractor } from "../../src/application/use_cases/StartSession/StartSessionInteractor.js";
 import { SubmitAnswerInteractor } from "../../src/application/use_cases/SubmitAnswer/SubmitAnswerInteractor.js";
 import { Lesson } from "../../src/enterprise/entities/Lesson.js";
 import { Module } from "../../src/enterprise/entities/Module.js";
 import { Session } from "../../src/enterprise/entities/Session.js";
+import { User } from "../../src/enterprise/entities/User.js";
 
 for (const normalized of [false, true]) {
     test(`start and submit through completion with ${normalized ? "normalized" : "stored"} stage fields`, async () => {
@@ -27,6 +27,7 @@ for (const normalized of [false, true]) {
         let opening;
         await new StartSessionInteractor({
             dataAccess: {
+                getUserById: async () => new User({ userId: "dev-user" }),
                 getLessonById: async () => lesson,
                 findModuleForLesson: async () => ({
                     moduleId: "module",

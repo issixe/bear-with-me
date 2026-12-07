@@ -1,23 +1,26 @@
 import { ObjectId } from "mongodb";
 import { StartSessionDataAccess } from "../../application/use_cases/StartSession/StartSessionDataAccess.js";
 import { Lesson } from "../../enterprise/entities/Lesson.js";
+import { User } from "../../enterprise/entities/User.js";
 import db from "../connection.js";
 
 export class MongoStartSessionDataAccess extends StartSessionDataAccess {
     async getUserById(userId) {
-        if (!ObjectId.isValid(userId)) {
-            return null;
-        }
-        const user = await db
-            .collection("users")
-            .findOne({ _id: new ObjectId(userId) });
+        const mongoUserId = ObjectId.isValid(userId)
+            ? new ObjectId(userId)
+            : userId;
+        const user = await db.collection("users").findOne({ _id: mongoUserId });
 
-        if (!user) {
-            return null;
-        }
-        return {
-            user,
-        };
+        return new User({
+            userId: user._id.toString(),
+            username: user.username,
+            totalPoints: user.totalPoints ?? 0,
+            completedModules: user.completedModules ?? [],
+            streak: user.streak ?? 0,
+            lastActivity: user.lastActivity ?? null,
+            lessonScores: user.lessonScores ?? {},
+            pointsWeekStart: user.pointsWeekStart ?? null,
+        });
     }
 
     async getLessonById(lessonId) {
@@ -40,6 +43,7 @@ export class MongoStartSessionDataAccess extends StartSessionDataAccess {
                     answers: stage.answers,
                     nextStage: stage.next_stage,
                     pipWords: stage.pipWords ?? "",
+                    finalPipWords: stage.finalPipWords ?? null,
                 },
             ]),
         );

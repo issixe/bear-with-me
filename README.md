@@ -71,12 +71,15 @@ cd mern/client
 npm run dev
 ```
 
-**Seed example content** (clears existing `modules` and `lessons` in `bear_db`):
+**Seed example content and a test user** (removes custom lessons from `bear_db`):
 
 ```bash
 cd mern/server
 npm run seed
 ```
+
+To use the seeded test user, set `VITE_USER_ID=000000000000000000000001` in
+`mern/client/.env.local` and restart the frontend if it's running.
 
 **Troubleshooting:** if MongoDB won't connect, check `ATLAS_URI` and make sure your IP is allowed in Atlas.
 

@@ -23,28 +23,39 @@ export class StartSessionInteractor extends StartSessionInputBoundary {
 
     async execute({ userId, lessonId }) {
         // Check that the user and lesson referenced actually exist
-        // TODO: restore once users are seeded
 
-        // if (!userId) {
-        //   throw new Error("User ID is required");
-        // }
-
-        if (!lessonId) {
-            this.presenter.prepareFailView("Lesson ID is required");
+        if (!userId) {
+            this.presenter.prepareFailView(
+                "User ID is required",
+                "INVALID_INPUT",
+            );
             return;
         }
 
-        // const userProfile = await this.dataAccess.getUserById(userId);
+        if (!lessonId) {
+            this.presenter.prepareFailView(
+                "Lesson ID is required",
+                "INVALID_INPUT",
+            );
+            return;
+        }
 
-        // if (!userProfile) {
-        //   throw new Error(`User with ID ${userId} not found`);
-        // }
+        const user = await this.dataAccess.getUserById(userId);
+
+        if (!user) {
+            this.presenter.prepareFailView(
+                `User with ID ${userId} not found`,
+                "NOT_FOUND",
+            );
+            return;
+        }
 
         const lesson = await this.dataAccess.getLessonById(lessonId);
 
         if (!lesson) {
             this.presenter.prepareFailView(
                 `Lesson with ID ${lessonId} not found`,
+                "NOT_FOUND",
             );
             return;
         }

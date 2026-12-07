@@ -15,7 +15,7 @@ export class StartSessionOutputBoundary {
         throw new Error("prepareSuccessView not implemented");
     }
 
-    async prepareFailView(_msg) {
+    async prepareFailView(_error_msg, _error_code) {
         throw new Error("prepareFailView not implemented");
     }
 }
