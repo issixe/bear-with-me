@@ -250,6 +250,7 @@ function createSampleLesson([lesson_id, title, request, nextStep]) {
                 },
                 pipWords:
                     "You're almost there! Confirm what the customer can expect.",
+                finalPipWords: "Great work! You completed the call.",
                 next_stage: null,
             },
         },
