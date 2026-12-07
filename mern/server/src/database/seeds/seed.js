@@ -1,5 +1,5 @@
 import dotenv from "dotenv";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 import { exampleLessons, exampleModules } from "./seedData.js";
 
 dotenv.config({ path: "./config.env" });
@@ -49,8 +49,24 @@ async function seedDatabase() {
                 });
         }
 
+        await db.collection("users").updateOne(
+            { _id: new ObjectId("000000000000000000000001") },
+            {
+                $setOnInsert: {
+                    username: "Test User",
+                    totalPoints: 0,
+                    completedLessonIds: [],
+                    streak: 0,
+                    lastActivity: null,
+                    lessonScores: {},
+                    pointsWeekStart: null,
+                },
+            },
+            { upsert: true },
+        );
+
         console.log(
-            `Seeded ${exampleModules.length} modules and ${exampleLessons.length} lessons.`,
+            `Seeded ${exampleModules.length} modules and ${exampleLessons.length} lessons. Test user is ready.`,
         );
     } catch (error) {
         console.error("Seeding failed:", error);
