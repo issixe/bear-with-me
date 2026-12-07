@@ -1,5 +1,5 @@
 import dotenv from "dotenv";
-import { MongoClient } from "mongodb";
+import { MongoClient, ObjectId } from "mongodb";
 import { exampleLessons, exampleModules } from "./seedData.js";
 
 dotenv.config({ path: "./config.env" });
@@ -19,29 +19,54 @@ async function seedDatabase() {
         await client.connect();
 
         const db = client.db("bear_db");
+        const customLessonIds = {
+            $nin: exampleLessons.map(({ lesson_id }) => lesson_id),
+        };
+
+        await db
+            .collection("lessons")
+            .deleteMany({ lesson_id: customLessonIds });
+        await db
+            .collection("modules")
+            .updateMany(
+                { lessons: { $type: "array" } },
+                { $pull: { lessons: customLessonIds } },
+            );
 
         for (const module of exampleModules) {
             await db
                 .collection("modules")
-                .updateOne(
-                    { module_id: module.module_id },
-                    { $set: module },
-                    { upsert: true },
-                );
+                .replaceOne({ module_id: module.module_id }, module, {
+                    upsert: true,
+                });
         }
 
         for (const lesson of exampleLessons) {
             await db
                 .collection("lessons")
-                .updateOne(
-                    { lesson_id: lesson.lesson_id },
-                    { $set: lesson },
-                    { upsert: true },
-                );
+                .replaceOne({ lesson_id: lesson.lesson_id }, lesson, {
+                    upsert: true,
+                });
         }
 
+        await db.collection("users").updateOne(
+            { _id: new ObjectId("000000000000000000000001") },
+            {
+                $setOnInsert: {
+                    username: "Test User",
+                    totalPoints: 0,
+                    completedLessonIds: [],
+                    streak: 0,
+                    lastActivity: null,
+                    lessonScores: {},
+                    pointsWeekStart: null,
+                },
+            },
+            { upsert: true },
+        );
+
         console.log(
-            `Seeded ${exampleModules.length} modules and ${exampleLessons.length} lessons.`,
+            `Seeded ${exampleModules.length} modules and ${exampleLessons.length} lessons. Test user is ready.`,
         );
     } catch (error) {
         console.error("Seeding failed:", error);

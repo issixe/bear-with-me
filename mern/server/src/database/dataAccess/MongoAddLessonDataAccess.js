@@ -30,11 +30,20 @@ export class MongoAddLessonDataAccess extends AddLessonDataAccess {
         });
     }
 
-    async addLessonToModule({ moduleId, title, description }, lessonId) {
+    async addLessonToModule(
+        { moduleId, title, description, weights, moodThreshold },
+        lessonId,
+    ) {
         await db.collection("modules").updateOne(
             { module_id: moduleId },
             {
-                $setOnInsert: { module_id: moduleId, title, description },
+                $setOnInsert: {
+                    module_id: moduleId,
+                    title,
+                    description,
+                    weights,
+                    moodThreshold,
+                },
                 $addToSet: { lessons: lessonId },
             },
             { upsert: true },
