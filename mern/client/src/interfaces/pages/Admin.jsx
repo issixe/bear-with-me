@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import streakIcon from "../../assets/streak.png";
 import { callService } from "../../application/services/callService";
+import streakIcon from "../../assets/streak.png";
 import LeaderboardRows from "../components/ui/LeaderboardRows";
 import { useAddLesson } from "../hooks/useAddLesson";
 import { useLeaderboard } from "../hooks/useLeaderboard";
@@ -255,7 +255,9 @@ export default function Admin() {
             />
             <button
               type="submit"
-              disabled={!conversationsFile || conversationStatus === "uploading"}
+              disabled={
+                !conversationsFile || conversationStatus === "uploading"
+              }
               className="cursor-pointer rounded-lg border-0 bg-[var(--selection)] px-4 py-2.5 font-semibold text-[var(--selection-text)] hover:bg-[#d7ebdd] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {conversationStatus === "uploading"
