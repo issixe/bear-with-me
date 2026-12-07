@@ -12,6 +12,18 @@ const CUSTOM_MODULE = {
     moduleId: "custom_lessons",
     title: "Custom Lessons",
     description: "Lessons created by your team.",
+    weights: {
+        compliance: 0.2,
+        process: 0.2,
+        communication: 0.2,
+        efficiency: 0.2,
+        outcome: 0.2,
+    },
+    moodThreshold: {
+        angry: [0, 40],
+        frustrated: [40, 75],
+        calm: [75, null],
+    },
 };
 
 export class AddLessonInteractor extends AddLessonInputBoundary {
