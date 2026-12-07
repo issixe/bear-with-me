@@ -383,6 +383,7 @@ export const exampleLessons = [
                     },
                 },
                 pipWords: "YOU GOT THIS!!",
+                finalPipWords: "Great work! You completed the call.",
                 next_stage: null,
             },
         },

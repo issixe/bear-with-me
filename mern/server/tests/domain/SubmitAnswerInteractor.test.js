@@ -378,6 +378,7 @@ test("pipWords comes from the next stage, or the final stage on completion", asy
     const lesson = createLesson();
     lesson.stages.opening.pipWords = "Opening tip";
     lesson.stages.closing.pipWords = "Closing tip";
+    lesson.stages.closing.finalPipWords = "Final lesson tip";
     const { interactor } = setup({
         session: createSession(),
         lesson,
@@ -397,7 +398,7 @@ test("pipWords comes from the next stage, or the final stage on completion", asy
             "module1",
         ),
     );
-    assert.equal(finalOutput.pipWords, "Closing tip");
+    assert.equal(finalOutput.pipWords, "Final lesson tip");
     assert.equal(finalOutput.isFinished, true);
 });
 

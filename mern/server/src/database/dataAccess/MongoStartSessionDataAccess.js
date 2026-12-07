@@ -40,6 +40,7 @@ export class MongoStartSessionDataAccess extends StartSessionDataAccess {
                     answers: stage.answers,
                     nextStage: stage.next_stage,
                     pipWords: stage.pipWords ?? "",
+                    finalPipWords: stage.finalPipWords ?? null,
                 },
             ]),
         );

@@ -76,9 +76,9 @@ export class SubmitAnswerInteractor extends SubmitAnswerInputBoundary {
         session.updateCustomerMood(moodThreshold); // Assuming this method is in session entity
 
         if (nextStage === null) {
-            // When we reach the final stage, update completed and get pipwords.
+            // When we finish the final stage, update completed and get its final Pip words.
             session.endSession("completed");
-            pipWords = lesson.getPipWords(currentStage);
+            pipWords = lesson.getFinalPipWords(currentStage);
         } else {
             session.updateStage(nextStage);
             pipWords = lesson.getPipWords(nextStage);
