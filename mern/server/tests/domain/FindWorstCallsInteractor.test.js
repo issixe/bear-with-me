@@ -1,7 +1,7 @@
-import test from "node:test";
 import assert from "node:assert/strict";
-import { FindWorstCallsInteractor } from "../../src/application/use_cases/FindWorstCalls/FindWorstCallsInteractor.js";
+import test from "node:test";
 import { FindWorstCallsInputData } from "../../src/application/use_cases/FindWorstCalls/FindWorstCallsInputData.js";
+import { FindWorstCallsInteractor } from "../../src/application/use_cases/FindWorstCalls/FindWorstCallsInteractor.js";
 import { FindWorstCallsOutputData } from "../../src/application/use_cases/FindWorstCalls/FindWorstCallsOutputData.js";
 
 function createFakePresenter() {
@@ -35,12 +35,15 @@ test("valid calls, FindWorstCallsInteractor returns the three lowest rated calls
 
     assert.equal(presenter.failMessage, null);
     assert.ok(presenter.successData instanceof FindWorstCallsOutputData);
-    assert.deepEqual({ ...presenter.successData }, {
-        calls: [{ id: "call1" }, { id: "call2" }, { id: "call3" }],
-        receivedCount: 6,
-        unscoredCount: 1,
-        returnedCount: 3,
-    });
+    assert.deepEqual(
+        { ...presenter.successData },
+        {
+            calls: [{ id: "call1" }, { id: "call2" }, { id: "call3" }],
+            receivedCount: 6,
+            unscoredCount: 1,
+            returnedCount: 3,
+        },
+    );
 });
 
 test("calls are not an array, FindWorstCallsInteractor prepares fail view", async () => {

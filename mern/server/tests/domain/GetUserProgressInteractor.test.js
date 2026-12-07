@@ -1,7 +1,7 @@
-import test from "node:test";
 import assert from "node:assert/strict";
-import { GetUserProgressInteractor } from "../../src/application/use_cases/GetUserProgress/GetUserProgressInteractor.js";
+import test from "node:test";
 import { GetUserProgressInputData } from "../../src/application/use_cases/GetUserProgress/GetUserProgressInputData.js";
+import { GetUserProgressInteractor } from "../../src/application/use_cases/GetUserProgress/GetUserProgressInteractor.js";
 import { GetUserProgressOutputData } from "../../src/application/use_cases/GetUserProgress/GetUserProgressOutputData.js";
 import { ResetStreakInputData } from "../../src/application/use_cases/ResetStreak/ResetStreakInputData.js";
 
@@ -59,13 +59,16 @@ test("user exists, GetUserProgressInteractor prepares success view with progress
 
     assert.equal(presenter.failMessage, null);
     assert.ok(presenter.successData instanceof GetUserProgressOutputData);
-    assert.deepEqual({ ...presenter.successData }, {
-        userId: "user1",
-        username: "Alex",
-        streak: 4,
-        totalPoints: 120,
-        completedLessonIds: ["lesson1", "lesson2"],
-    });
+    assert.deepEqual(
+        { ...presenter.successData },
+        {
+            userId: "user1",
+            username: "Alex",
+            streak: 4,
+            totalPoints: 120,
+            completedLessonIds: ["lesson1", "lesson2"],
+        },
+    );
     assert.equal(resetStreak.inputs.length, 1);
     assert.ok(resetStreak.inputs[0] instanceof ResetStreakInputData);
     assert.equal(resetStreak.inputs[0].userId, "user1");
@@ -100,7 +103,9 @@ test("user does not exist, GetUserProgressInteractor prepares fail view", async 
         outputBoundary: presenter,
     });
 
-    await interactor.execute(new GetUserProgressInputData({ userId: "missing" }));
+    await interactor.execute(
+        new GetUserProgressInputData({ userId: "missing" }),
+    );
 
     assert.equal(presenter.successData, null);
     assert.equal(presenter.failMessage, "User with ID missing not found");
