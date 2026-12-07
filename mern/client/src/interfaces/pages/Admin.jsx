@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { callService } from "../../application/services/callService";
 import streakIcon from "../../assets/streak.png";
 import LeaderboardRows from "../components/ui/LeaderboardRows";
 import { useAddLesson } from "../hooks/useAddLesson";
@@ -11,10 +12,6 @@ const avatarColors = [
   "bg-[#c5dfb3]",
   "bg-[#bcd9ee]",
   "bg-[#efd1b8]",
-];
-
-const fileInputs = [
-  { id: "past-conversations", label: "Upload past conversations" },
 ];
 
 const defaultFontStyle = { fontFamily: "system-ui, sans-serif" };
@@ -30,14 +27,72 @@ export default function Admin() {
     useAddLesson();
   const [employeeListScrolling, setEmployeeListScrolling] = useState(false);
   const employeeListScrollTimeout = useRef(null);
+  const lessonFileInput = useRef(null);
+  const conversationsFileInput = useRef(null);
+  const [lessonFile, setLessonFile] = useState(null);
+  const [conversationsFile, setConversationsFile] = useState(null);
+  const [conversationStatus, setConversationStatus] = useState("idle");
+  const [conversationMessage, setConversationMessage] = useState("");
+  const [conversationResults, setConversationResults] = useState(null);
 
   useEffect(() => () => clearTimeout(employeeListScrollTimeout.current), []);
 
-  function handleLessonFile(event) {
-    const file = event.target.files?.[0];
-    event.target.value = ""; // so choosing the same file again still fires onChange
+  function handleLessonFileChange(event) {
+    setLessonFile(event.target.files?.[0] ?? null);
     reset();
-    uploadLessonFile(file);
+  }
+
+  async function handleLessonSubmit(event) {
+    event.preventDefault();
+    if (!lessonFile) return;
+
+    await uploadLessonFile(lessonFile);
+    setLessonFile(null);
+    if (lessonFileInput.current) lessonFileInput.current.value = "";
+  }
+
+  function handleConversationsFileChange(event) {
+    setConversationsFile(event.target.files?.[0] ?? null);
+    setConversationStatus("idle");
+    setConversationMessage("");
+    setConversationResults(null);
+  }
+
+  async function handleConversationsSubmit(event) {
+    event.preventDefault();
+    if (!conversationsFile) return;
+
+    setConversationStatus("uploading");
+    setConversationMessage("Submitting...");
+    setConversationResults(null);
+
+    try {
+      let calls;
+      try {
+        calls = JSON.parse(await conversationsFile.text());
+      } catch {
+        throw new Error(`"${conversationsFile.name}" isn't valid JSON.`);
+      }
+
+      if (!Array.isArray(calls)) {
+        throw new Error("Past conversations must be a JSON array.");
+      }
+
+      const results = await callService.findWorstCalls(calls);
+      setConversationResults(results);
+      setConversationStatus("success");
+      setConversationMessage("Past conversations submitted successfully.");
+    } catch (submitError) {
+      setConversationStatus("error");
+      setConversationMessage(
+        submitError.message || "Could not submit past conversations.",
+      );
+    } finally {
+      setConversationsFile(null);
+      if (conversationsFileInput.current) {
+        conversationsFileInput.current.value = "";
+      }
+    }
   }
 
   function handleEmployeeListScroll() {
@@ -133,54 +188,98 @@ export default function Admin() {
       </div>
 
       <section id="custom-lesson" className="mt-12 space-y-4">
-        <h2 className="text-xl font-extrabold">Add Custom Lesson</h2>
-        <label className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition-colors focus-within:border-[var(--selection-text)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-          <span
-            className="text-lg font-semibold text-[#24413B]"
-            style={defaultFontStyle}
+        <h2 className="text-xl font-extrabold">Upload Admin Data</h2>
+        <div className="divide-y divide-stone-100 rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+          <form
+            onSubmit={handleLessonSubmit}
+            className="grid gap-3 pb-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center"
           >
-            Upload custom lesson
-          </span>
-          <input
-            type="file"
-            accept=".json,application/json"
-            onChange={handleLessonFile}
-            disabled={uploading}
-            className="w-full max-w-[25rem] cursor-pointer text-sm text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[var(--selection)] file:px-4 file:py-2.5 file:font-semibold file:text-[var(--selection-text)] hover:file:bg-[#d7ebdd] disabled:cursor-wait disabled:opacity-60"
-          />
-        </label>
-
-        {status !== "idle" && (
-          <p
-            role={status === "error" ? "alert" : "status"}
-            className={`text-sm ${
-              status === "error"
-                ? "text-red-700"
-                : status === "success"
-                  ? "font-semibold text-[var(--selection-text)]"
-                  : "text-stone-500"
-            }`}
-          >
-            {message}
-          </p>
-        )}
-        {fileInputs.map(({ id, label }) => (
-          <label
-            key={id}
-            className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm transition-colors focus-within:border-[var(--selection-text)] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
-          >
-            <span
+            <label
+              htmlFor="custom-lesson-file"
               className="text-lg font-semibold text-[#24413B]"
               style={defaultFontStyle}
             >
-              {label}
-            </span>
+              Upload custom lesson
+            </label>
             <input
+              id="custom-lesson-file"
+              ref={lessonFileInput}
               type="file"
-              className="w-full max-w-[25rem] cursor-pointer text-sm text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[var(--selection)] file:px-4 file:py-2.5 file:font-semibold file:text-[var(--selection-text)] hover:file:bg-[#d7ebdd]"
+              accept=".json,application/json"
+              onChange={handleLessonFileChange}
+              disabled={uploading}
+              className="w-full max-w-[25rem] cursor-pointer text-sm text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[var(--selection)] file:px-4 file:py-2.5 file:font-semibold file:text-[var(--selection-text)] hover:file:bg-[#d7ebdd] disabled:cursor-wait disabled:opacity-60"
             />
-          </label>
-        ))}
+            <button
+              type="submit"
+              disabled={!lessonFile || uploading}
+              className="cursor-pointer rounded-lg border-0 bg-[var(--selection)] px-4 py-2.5 font-semibold text-[var(--selection-text)] hover:bg-[#d7ebdd] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {uploading ? "Submitting..." : "Submit lesson"}
+            </button>
+            {status !== "idle" && (
+              <p
+                role={status === "error" ? "alert" : "status"}
+                className={`text-sm sm:col-span-3 ${
+                  status === "error"
+                    ? "text-red-700"
+                    : status === "success"
+                      ? "font-semibold text-[var(--selection-text)]"
+                      : "text-stone-500"
+                }`}
+              >
+                {message}
+              </p>
+            )}
+          </form>
+
+          <form
+            onSubmit={handleConversationsSubmit}
+            className="grid gap-3 pt-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center"
+          >
+            <label
+              htmlFor="past-conversations-file"
+              className="text-lg font-semibold text-[#24413B]"
+              style={defaultFontStyle}
+            >
+              Upload past conversations
+            </label>
+            <input
+              id="past-conversations-file"
+              ref={conversationsFileInput}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleConversationsFileChange}
+              disabled={conversationStatus === "uploading"}
+              className="w-full max-w-[25rem] cursor-pointer text-sm text-stone-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[var(--selection)] file:px-4 file:py-2.5 file:font-semibold file:text-[var(--selection-text)] hover:file:bg-[#d7ebdd] disabled:cursor-wait disabled:opacity-60"
+            />
+            <button
+              type="submit"
+              disabled={
+                !conversationsFile || conversationStatus === "uploading"
+              }
+              className="cursor-pointer rounded-lg border-0 bg-[var(--selection)] px-4 py-2.5 font-semibold text-[var(--selection-text)] hover:bg-[#d7ebdd] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {conversationStatus === "uploading"
+                ? "Submitting..."
+                : "Submit conversations"}
+            </button>
+            {conversationStatus !== "idle" && (
+              <p
+                role={conversationStatus === "error" ? "alert" : "status"}
+                className={`text-sm sm:col-span-3 ${
+                  conversationStatus === "error"
+                    ? "text-red-700"
+                    : conversationStatus === "success"
+                      ? "font-semibold text-[var(--selection-text)]"
+                      : "text-stone-500"
+                }`}
+              >
+                {conversationMessage}
+              </p>
+            )}
+          </form>
+        </div>
         <details className="group rounded-xl border border-stone-200 bg-white shadow-sm">
           <summary
             className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-4 text-lg font-semibold text-[#24413B]"
@@ -189,9 +288,47 @@ export default function Admin() {
             Lowest rated conversations returned
             <span className="mr-1 size-2.5 shrink-0 rotate-45 border-b-2 border-r-2 transition-transform group-open:rotate-[225deg]" />
           </summary>
-          <p className="border-t border-stone-100 px-4 py-3 text-sm text-stone-600">
-            No results available yet.
-          </p>
+          {conversationResults ? (
+            <div className="space-y-3 border-t border-stone-100 px-4 py-3 text-sm text-stone-600">
+              <p>
+                Returned {conversationResults.returnedCount} of{" "}
+                {conversationResults.receivedCount} conversations.{" "}
+                {conversationResults.unscoredCount} had no valid rating.
+              </p>
+              {conversationResults.calls.length ? (
+                <ol className="space-y-3">
+                  {conversationResults.calls.map((call, index) => (
+                    <li
+                      key={
+                        call.id ??
+                        call.call_id ??
+                        call.conversation_id ??
+                        JSON.stringify(call)
+                      }
+                      className="rounded-lg border border-stone-200"
+                    >
+                      <details>
+                        <summary className="cursor-pointer px-3 py-2 font-semibold text-[#24413B]">
+                          Conversation {index + 1} — partner rating:{" "}
+                          {call.source_fields?.customer_survey_response
+                            ?.partner_rating ?? "Unrated"}
+                        </summary>
+                        <pre className="max-h-80 overflow-auto border-t border-stone-100 p-3 text-xs">
+                          {JSON.stringify(call, null, 2)}
+                        </pre>
+                      </details>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p>No rated conversations were found.</p>
+              )}
+            </div>
+          ) : (
+            <p className="border-t border-stone-100 px-4 py-3 text-sm text-stone-600">
+              No results available yet.
+            </p>
+          )}
         </details>
       </section>
     </div>
