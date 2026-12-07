@@ -288,26 +288,47 @@ export default function Admin() {
             Lowest rated conversations returned
             <span className="mr-1 size-2.5 shrink-0 rotate-45 border-b-2 border-r-2 transition-transform group-open:rotate-[225deg]" />
           </summary>
-          <div className="border-t border-stone-100 px-4 py-3 text-sm text-stone-600">
-            {conversationResults ? (
-              <>
-                <p className="mb-3">
-                  Returned {conversationResults.returnedCount} of{" "}
-                  {conversationResults.receivedCount} conversations;{" "}
-                  {conversationResults.unscoredCount} were unscored.
-                </p>
-                {conversationResults.calls.length ? (
-                  <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-stone-50 p-3 text-xs">
-                    {JSON.stringify(conversationResults.calls, null, 2)}
-                  </pre>
-                ) : (
-                  <p>No rated conversations were found.</p>
-                )}
-              </>
-            ) : (
-              <p>No results available yet.</p>
-            )}
-          </div>
+          {conversationResults ? (
+            <div className="space-y-3 border-t border-stone-100 px-4 py-3 text-sm text-stone-600">
+              <p>
+                Returned {conversationResults.returnedCount} of{" "}
+                {conversationResults.receivedCount} conversations.{" "}
+                {conversationResults.unscoredCount} had no valid rating.
+              </p>
+              {conversationResults.calls.length ? (
+                <ol className="space-y-3">
+                  {conversationResults.calls.map((call, index) => (
+                    <li
+                      key={
+                        call.id ??
+                        call.call_id ??
+                        call.conversation_id ??
+                        JSON.stringify(call)
+                      }
+                      className="rounded-lg border border-stone-200"
+                    >
+                      <details>
+                        <summary className="cursor-pointer px-3 py-2 font-semibold text-[#24413B]">
+                          Conversation {index + 1} — partner rating:{" "}
+                          {call.source_fields?.customer_survey_response
+                            ?.partner_rating ?? "Unrated"}
+                        </summary>
+                        <pre className="max-h-80 overflow-auto border-t border-stone-100 p-3 text-xs">
+                          {JSON.stringify(call, null, 2)}
+                        </pre>
+                      </details>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p>No rated conversations were found.</p>
+              )}
+            </div>
+          ) : (
+            <p className="border-t border-stone-100 px-4 py-3 text-sm text-stone-600">
+              No results available yet.
+            </p>
+          )}
         </details>
       </section>
     </div>
