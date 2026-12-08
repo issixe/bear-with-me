@@ -1,5 +1,5 @@
-import test from "node:test";
 import assert from "node:assert/strict";
+import test from "node:test";
 import express from "express";
 import { User } from "../../src/enterprise/entities/User.js";
 import { createCompleteLessonRoute } from "../../src/routes/CompleteLessonRoute.js";
@@ -24,12 +24,14 @@ test("completing a session makes its points available on the weekly leaderboard"
         updateUser: async () => {},
         getTopUsers: async ({ weekStart, topCount }) =>
             user.pointsWeekStart === weekStart && user.totalPoints > 0
-                ? [{
-                    userId: user.userId,
-                    username: user.username,
-                    totalPoints: user.totalPoints,
-                    pointsWeekStart: user.pointsWeekStart,
-                }].slice(0, topCount)
+                ? [
+                      {
+                          userId: user.userId,
+                          username: user.username,
+                          totalPoints: user.totalPoints,
+                          pointsWeekStart: user.pointsWeekStart,
+                      },
+                  ].slice(0, topCount)
                 : [],
     };
     const app = express();

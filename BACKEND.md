@@ -3,20 +3,19 @@ Not finalized -- more features could be added
 ## Backend structure 
 ```text
 mern/server/
-├── server.js
-├── package.json
 ├── package-lock.json
+├── package.json
+├── server.js
 ├── src/
-│   ├── routes/
-│   │   ├── CompleteLessonRoute.js
-│   │   ├── GetLeaderboardRoute.js
-│   │   ├── GetUserProgressRoute.js
-│   │   ├── ListLessonRoute.js
-│   │   ├── ListLessonsRoute.js
-│   │   ├── ListModulesRoute.js
-│   │   └── StartSessionRoute.js
 │   ├── application/
 │   │   └── use_cases/
+│   │       ├── AddLesson/
+│   │       │   ├── AddLessonDataAccess.js
+│   │       │   ├── AddLessonInputBoundary.js
+│   │       │   ├── AddLessonInputData.js
+│   │       │   ├── AddLessonInteractor.js
+│   │       │   ├── AddLessonOutputBoundary.js
+│   │       │   └── AddLessonOutputData.js
 │   │       ├── CompleteLesson/
 │   │       │   ├── CompleteLessonDataAccess.js
 │   │       │   ├── CompleteLessonInputBoundary.js
@@ -24,6 +23,12 @@ mern/server/
 │   │       │   ├── CompleteLessonInteractor.js
 │   │       │   ├── CompleteLessonOutputBoundary.js
 │   │       │   └── CompleteLessonOutputData.js
+│   │       ├── FindWorstCalls/
+│   │       │   ├── FindWorstCallsInputBoundary.js
+│   │       │   ├── FindWorstCallsInputData.js
+│   │       │   ├── FindWorstCallsInteractor.js
+│   │       │   ├── FindWorstCallsOutputBoundary.js
+│   │       │   └── FindWorstCallsOutputData.js
 │   │       ├── GetLeaderboard/
 │   │       │   ├── GetLeaderboardDataAccess.js
 │   │       │   ├── GetLeaderboardInputBoundary.js
@@ -52,6 +57,20 @@ mern/server/
 │   │       │   ├── ListModulesInteractor.js
 │   │       │   ├── ListModulesOutputBoundary.js
 │   │       │   └── ListModulesOutputData.js
+│   │       ├── ListUsers/
+│   │       │   ├── ListUsersDataAccess.js
+│   │       │   ├── ListUsersInputBoundary.js
+│   │       │   ├── ListUsersInputData.js
+│   │       │   ├── ListUsersInteractor.js
+│   │       │   ├── ListUsersOutputBoundary.js
+│   │       │   └── ListUsersOutputData.js
+│   │       ├── ResetStreak/
+│   │       │   ├── ResetStreakDataAccess.js
+│   │       │   ├── ResetStreakInputBoundary.js
+│   │       │   ├── ResetStreakInputData.js
+│   │       │   ├── ResetStreakInteractor.js
+│   │       │   ├── ResetStreakOutputBoundary.js
+│   │       │   └── ResetStreakOutputData.js
 │   │       ├── StartSession/
 │   │       │   ├── StartSessionDataAccess.js
 │   │       │   ├── StartSessionInputBoundary.js
@@ -60,56 +79,101 @@ mern/server/
 │   │       │   ├── StartSessionOutputBoundary.js
 │   │       │   └── StartSessionOutputData.js
 │   │       └── SubmitAnswer/
-│   │           ├── SubmitAnswer.js
+│   │           ├── SubmitAnswerDataAccess.js
 │   │           ├── SubmitAnswerInputBoundary.js
 │   │           ├── SubmitAnswerInputData.js
 │   │           ├── SubmitAnswerInteractor.js
-│   │           ├── SubmitAnswerOutput.js
-│   │           └── SubmitAnswerOutputBoundary.js
+│   │           ├── SubmitAnswerOutputBoundary.js
+│   │           └── SubmitAnswerOutputData.js
+│   ├── database/
+│   │   ├── connection.js
+│   │   ├── dataAccess/
+│   │   │   ├── MongoAddLessonDataAccess.js
+│   │   │   ├── MongoCompleteLessonDataAccess.js
+│   │   │   ├── MongoGetLeaderboardDataAccess.js
+│   │   │   ├── MongoGetUserProgressDataAccess.js
+│   │   │   ├── MongoListLessonsDataAccess.js
+│   │   │   ├── MongoListModuleDataAccess.js
+│   │   │   ├── MongoListUsersDataAccess.js
+│   │   │   ├── MongoResetStreakDataAccess.js
+│   │   │   ├── MongoStartSessionDataAccess.js
+│   │   │   └── MongoSubmitAnswerDataAccess.js
+│   │   └── seeds/
+│   │       ├── seed.js
+│   │       └── seedData.js
 │   ├── enterprise/
-│   │   └── entities/
-│   │       ├── Lesson.js
-│   │       ├── Module.js
-│   │       ├── Session.js
-│   │       └── User.js
+│   │   ├── entities/
+│   │   │   ├── Lesson.js
+│   │   │   ├── Module.js
+│   │   │   ├── Session.js
+│   │   │   └── User.js
+│   │   └── services/
+│   │       ├── AnswersValidator.js
+│   │       ├── CreateLessonValidationChain.js
+│   │       ├── CustomerResponsesValidator.js
+│   │       ├── LessonRules.js
+│   │       ├── LessonValidator.js
+│   │       ├── NextStageValidator.js
+│   │       ├── PipWordsValidator.js
+│   │       ├── RequiredFieldsValidator.js
+│   │       └── StartingStageValidator.js
 │   ├── interface_adapters/
 │   │   ├── controllers/
+│   │   │   ├── AddLessonController.js
 │   │   │   ├── CompleteLessonController.js
+│   │   │   ├── FindWorstCallsController.js
 │   │   │   ├── GetLeaderboardController.js
 │   │   │   ├── GetUserProgressController.js
 │   │   │   ├── ListLessonsController.js
 │   │   │   ├── ListModulesController.js
-│   │   │   └── StartSessionController.js
+│   │   │   ├── ListUsersController.js
+│   │   │   ├── StartSessionController.js
+│   │   │   └── SubmitAnswerController.js
 │   │   ├── presenters/
+│   │   │   ├── AddLessonPresenter.js
 │   │   │   ├── CompleteLessonPresenter.js
+│   │   │   ├── FindWorstCallsPresenter.js
 │   │   │   ├── GetLeaderboardPresenter.js
 │   │   │   ├── GetUserProgressPresenter.js
 │   │   │   ├── ListLessonsPresenter.js
 │   │   │   ├── ListModulesPresenter.js
-│   │   │   └── StartSessionPresenter.js
+│   │   │   ├── ListUsersPresenter.js
+│   │   │   ├── ResetStreakPresenter.js
+│   │   │   ├── StartSessionPresenter.js
+│   │   │   └── SubmitAnswerPresenter.js
 │   │   └── viewModels/
+│   │       ├── AddLessonViewModel.js
 │   │       ├── CompleteLessonViewModel.js
+│   │       ├── FindWorstCallsViewModel.js
 │   │       ├── GetLeaderboardViewModel.js
+│   │       ├── GetUserProgressViewModel.js
 │   │       ├── ListLessonsViewModel.js
 │   │       ├── ListModulesViewModel.js
-│   │       └── StartSessionViewModel.js
-│   └── database/
-│       ├── connection.js
-│       ├── dataAccess/
-│       │   ├── MongoCompleteLessonDataAccess.js
-│       │   ├── MongoGetLeaderboardDataAccess.js
-│       │   ├── MongoGetUserProgressDataAccess.js
-│       │   ├── MongoListLessonsDataAccess.js
-│       │   ├── MongoListModuleDataAccess.js
-│       │   └── MongoStartSessionDataAccess.js
-│       └── seeds/
-│           ├── seed.js
-│           └── seedData.js
+│   │       ├── ListUsersViewModel.js
+│   │       ├── StartSessionViewModel.js
+│   │       └── SubmitAnswerViewModel.js
+│   └── routes/
+│       ├── AddLessonRoute.js
+│       ├── CompleteLessonRoute.js
+│       ├── FindWorstCallsRoute.js
+│       ├── GetLeaderboardRoute.js
+│       ├── GetUserProgressRoute.js
+│       ├── ListLessonRoute.js
+│       ├── ListLessonsRoute.js
+│       ├── ListModulesRoute.js
+│       ├── ListUsersRoute.js
+│       ├── StartSessionRoute.js
+│       └── SubmitAnswerRoute.js
 └── tests/
     ├── domain/
+    │   ├── AddLessonInteractor.test.js
+    │   ├── FindWorstCallsInteractor.test.js
+    │   ├── GetUserProgressInteractor.test.js
+    │   ├── LessonFixture.js
+    │   ├── LessonValidationChain.test.js
     │   ├── ListLessonsInteractor.test.js
     │   ├── ListModulesInteractor.test.js
-    │   └── domain.test.js
+    │   └── SessionFlow.test.js
     ├── enterprise/
     │   └── User.test.js
     └── routes/
