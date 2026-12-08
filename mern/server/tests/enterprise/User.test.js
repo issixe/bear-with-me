@@ -1,7 +1,7 @@
-import test from "node:test";
 import assert from "node:assert/strict";
-import { User } from "../../src/enterprise/entities/User.js";
+import test from "node:test";
 import { CompleteLessonInteractor } from "../../src/application/use_cases/CompleteLesson/CompleteLessonInteractor.js";
+import { User } from "../../src/enterprise/entities/User.js";
 
 test("recordLessonCompletion resets weekly points and advances a consecutive streak", () => {
     const user = new User({
@@ -108,7 +108,11 @@ test("recordLessonCompletion rejects invalid scores and missing session IDs", ()
     const user = new User();
 
     assert.throws(
-        () => user.recordLessonCompletion({ sessionId: "session-1", sessionScore: NaN }),
+        () =>
+            user.recordLessonCompletion({
+                sessionId: "session-1",
+                sessionScore: NaN,
+            }),
         RangeError,
     );
     assert.throws(

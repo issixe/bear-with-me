@@ -1,7 +1,7 @@
-import test from "node:test";
 import assert from "node:assert/strict";
-import { ListLessonsInteractor } from "../../src/application/use_cases/ListLessons/ListLessonsInteractor.js";
+import test from "node:test";
 import { ListLessonsInputData } from "../../src/application/use_cases/ListLessons/ListLessonsInputData.js";
+import { ListLessonsInteractor } from "../../src/application/use_cases/ListLessons/ListLessonsInteractor.js";
 import { ListLessonsOutputData } from "../../src/application/use_cases/ListLessons/ListLessonsOutputData.js";
 
 // building fake dependencies
@@ -37,10 +37,14 @@ function createFakePresenter() {
 
 test("module exists, ListLessonsInteractor prepares success view with mapped lessons", async () => {
     const dataAccess = createFakeDataAccess({
-        module: { id: "mod1", title: "Conflict Resolution", lessonIds: ["les1", "les2"] },
+        module: {
+            id: "mod1",
+            title: "Conflict Resolution",
+            lessonIds: ["les1", "les2"],
+        },
         lessons: [
-            { id: "les1", title: "Double Billing"},
-            { id: "les2", title: "Refund"},
+            { id: "les1", title: "Double Billing" },
+            { id: "les2", title: "Refund" },
         ],
     });
     const presenter = createFakePresenter();
@@ -49,13 +53,13 @@ test("module exists, ListLessonsInteractor prepares success view with mapped les
         outputBoundary: presenter,
     });
 
-    await interactor.execute(new ListLessonsInputData({ moduleId: "mod1"}));
+    await interactor.execute(new ListLessonsInputData({ moduleId: "mod1" }));
 
     assert.equal(presenter.failMessage, null);
     assert.ok(presenter.successData instanceof ListLessonsOutputData);
     assert.deepEqual(presenter.successData.lessons, [
-        { id: "les1", title: "Double Billing"},
-        { id: "les2", title: "Refund"},
+        { id: "les1", title: "Double Billing" },
+        { id: "les2", title: "Refund" },
     ]);
 });
 
@@ -70,7 +74,9 @@ test("module exists with no lessons, ListLessonInteractor prepares success view 
         outputBoundary: presenter,
     });
 
-    await interactor.execute(new ListLessonsInputData({ moduleId: "modEmpty"}));
+    await interactor.execute(
+        new ListLessonsInputData({ moduleId: "modEmpty" }),
+    );
 
     assert.equal(presenter.failMessage, null);
     assert.equal(presenter.successData.moduleId, "modEmpty");
@@ -85,8 +91,8 @@ test("moduleId is missing, ListLessonInteractor prepares fail view", async () =>
         outputBoundary: presenter,
     });
 
-    await interactor.execute(new ListLessonsInputData({ moduleId: ""}));
-    
+    await interactor.execute(new ListLessonsInputData({ moduleId: "" }));
+
     assert.equal(presenter.successData, null);
     assert.equal(presenter.failMessage, "Module ID is required");
 });
@@ -99,7 +105,9 @@ test("module does not exist, ListLessonInteractor prepares fail view", async () 
         outputBoundary: presenter,
     });
 
-    await interactor.execute(new ListLessonsInputData({ moduleId: "modMissing"}));
+    await interactor.execute(
+        new ListLessonsInputData({ moduleId: "modMissing" }),
+    );
 
     assert.equal(presenter.successData, null);
     assert.equal(presenter.failMessage, 'Module "modMissing" not found.');

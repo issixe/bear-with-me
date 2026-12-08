@@ -13,7 +13,7 @@
       "mern/client/src/**/*.jsx",
       "mern/server/src/**/*.js",
       "mern/server/src/**/*.jsx",
-      "mern/server/tests/domain/SubmitAnswerInteractor.test.js"
+      "mern/server/tests/**/*.js"
     ]
   },
   "formatter": {
