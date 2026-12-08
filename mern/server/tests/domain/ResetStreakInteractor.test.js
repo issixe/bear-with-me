@@ -1,7 +1,7 @@
-import test from "node:test";
 import assert from "node:assert/strict";
-import { ResetStreakInteractor } from "../../src/application/use_cases/ResetStreak/ResetStreakInteractor.js";
+import test from "node:test";
 import { ResetStreakInputData } from "../../src/application/use_cases/ResetStreak/ResetStreakInputData.js";
+import { ResetStreakInteractor } from "../../src/application/use_cases/ResetStreak/ResetStreakInteractor.js";
 import { ResetStreakOutputData } from "../../src/application/use_cases/ResetStreak/ResetStreakOutputData.js";
 
 function createFakeDataAccess({
@@ -164,8 +164,5 @@ test("invalid date prepares the fail view", async () => {
     );
 
     assert.equal(presenter.successData, null);
-    assert.equal(
-        presenter.failMessage,
-        "Streak date must be a valid Date",
-    );
+    assert.equal(presenter.failMessage, "Streak date must be a valid Date");
 });

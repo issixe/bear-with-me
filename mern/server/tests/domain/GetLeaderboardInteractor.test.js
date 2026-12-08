@@ -1,5 +1,5 @@
-import test from "node:test";
 import assert from "node:assert/strict";
+import test from "node:test";
 import { GetLeaderboardInteractor } from "../../src/application/use_cases/GetLeaderboard/GetLeaderboardInteractor.js";
 import { GetLeaderboardOutputData } from "../../src/application/use_cases/GetLeaderboard/GetLeaderboardOutputData.js";
 import { getWeekStartDateKey } from "../../src/enterprise/entities/User.js";

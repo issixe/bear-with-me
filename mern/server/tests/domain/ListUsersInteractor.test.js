@@ -1,5 +1,5 @@
-import test from "node:test";
 import assert from "node:assert/strict";
+import test from "node:test";
 import { ListUsersInteractor } from "../../src/application/use_cases/ListUsers/ListUsersInteractor.js";
 import { ListUsersOutputData } from "../../src/application/use_cases/ListUsers/ListUsersOutputData.js";
 

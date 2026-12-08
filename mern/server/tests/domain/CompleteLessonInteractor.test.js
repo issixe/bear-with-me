@@ -1,5 +1,5 @@
-import test from "node:test";
 import assert from "node:assert/strict";
+import test from "node:test";
 import { CompleteLessonInteractor } from "../../src/application/use_cases/CompleteLesson/CompleteLessonInteractor.js";
 import { CompleteLessonOutputData } from "../../src/application/use_cases/CompleteLesson/CompleteLessonOutputData.js";
 import { User } from "../../src/enterprise/entities/User.js";
@@ -166,10 +166,7 @@ test("missing user rejects without updating either record", async () => {
     });
 
     await assert.rejects(() => interactor.execute(input()), /user not found/);
-    assert.deepEqual(dataAccess.calls, [
-        "findSessionById",
-        "findOrCreateUser",
-    ]);
+    assert.deepEqual(dataAccess.calls, ["findSessionById", "findOrCreateUser"]);
 });
 
 test("session update failure propagates before updating the user", async () => {
