@@ -1,51 +1,58 @@
-# Call Stack
+# Bear With Me
 
-## Problem Statement
+Bear With Me is an interactive training web app for customer service agents to improve their ability to handle high-conflict situations by practicing in simulated customer conversations.
 
-At Genesys, call center agents face lots of angry calls, daily. Some people can have a lot of trouble dealing with high conflict calls. 
-Managers can also use an admin page to find the toughest conversations and create custom lessons.
+## Problem Domain
 
-Call Stack is a MERN web app for the Genesys FTL Project. It lets agents browse training modules and work through the lessons inside each one, providing direct and instant feedback for different situations. 
+Customer service agents are constantly faced with frustrated, unhappy, and intense customer interactions. Agents rarely get the chance to practice handling high conflict situations in a safe, low-stake environment. Bear With Me is a continuous self-training application for agents to log on and quickly complete a lesson at any time.
 
-## Code Architecture
+Conversation flow within each lesson is dynamic, depending how the agent chooses to respond at each stage. At the end of each conversation, agents receieve a customer satisfaction score, providing immediate feedback on how the problem was handled.
 
-The client follows Clean Architecture, organized by layer:
+Bear With Me lets agents browse training modules, practice on different lessons within the same domain, track progress, and engage with peers through the leaderboard. The admin view provides an employee overview, leaderboard, custom lesson uploads, and filtering past conversations for the lowest rated reviews.
 
-```
-mern/
-├── client/src/
-│   ├── domain/          # Entities: Module, Lesson, Session, User
-│   ├── application/     # Use cases (ListModules, ListLessons) and services
-│   ├── infrastructure/  # Data access (moduleData, lessonData)
-│   └── interfaces/      # React components and UI
-└── server/
-    └── src/database/seeds/   # Seed data for modules and lessons
-```
-- The backend is split into routes, database access, and seeds. See [BACKEND.md](BACKEND.md) for the module-to-lesson shape.
+## User Guide
 
-## System Architecture
+**Hi, I'm Paul!** As a call center agent logging in for my shift, I would like a conflict resolution refresher before I start my calls today:
 
-| Part | Tech | Hosted |
-|---|---|---|
-| Frontend | React + Vite | `localhost:5173` in dev [production host] |
-| API | Node.js + Express | `localhost:5050` in dev [production host] |
-| Database | MongoDB (Atlas) | MongoDB Atlas |
+1. Open the home page.
+2. Choose any training module.
+3. Select a lesson to start a practice conversation.
+4. Read the customer's message and choose from the available responses.
+5. Continue through the conversation, noting the customer's mood.
+6. At the end, view your lesson score, updated streak progress, and current points.
+7. Use the leaderboard to compare weekly points with my team.
 
-The React client calls the Express API (Vite proxies `/record` to port 5050 in dev). The API reads and writes MongoDB using `ATLAS_URI`.
+Customer-facing progress appears on the home page. The application can show
+completed lessons, accumulated points, and daily streak status.
 
-## Installation
+**Hi, I'm Amber!** As an admin, I would like to see how all of my employee are doing, create tailored lessons, and filter for the lowest rated called from my employees.
 
-**Prerequisites:** Git, Node.js 18+, npm, and a MongoDB Atlas connection string (or local MongoDB).
+Open `http://localhost:5173/admin` to:
+
+- Review employee overview and streak activity
+- View the current team leaderboard
+- Upload a JSON custom lesson to make additional training content available
+- Upload a JSON collection of past conversations to identify the lowest-rated conversations and use them as training inspiration
+
+Admin page for employee profiles are currently placeholders;
+the custom lesson, employee overview, leaderboard, and conversation analysis
+tools are the implemented admin features.
+
+## Installation and Hosting
+
+**Prerequisites**: Git, Node.js 18+ with npm, MongoDB Atlas or a local MongoDB deployment
+
+### 1. Clone and configure
 
 ```bash
-git clone https://github.com/issixe/call-stack.git
-cd call-stack
+git clone https://github.com/issixe/bear-with-me.git
+cd bear-with-me
 
 # install dependencies
 cd mern/client && npm install
 cd ../server && npm install
 
-# configure environment
+# configure backend environment
 cd ../..
 cp .env.example mern/server/config.env
 ```
@@ -53,15 +60,36 @@ cp .env.example mern/server/config.env
 Edit `mern/server/config.env`:
 
 ```env
-ATLAS_URI=mongodb+srv://<username>:<password>@<cluster>.<projectId>.mongodb.net/employees?retryWrites=true&w=majority
+ATLAS_URI=<your_mongodb_connection_string>
 PORT=5050
+```
+
+```bash
+# configure frontend environment
+cd ../..
+cp .env.example mern/client/.env
+```
+
+Edit `mern/client/.env`:
+
+```env
+VITE_API_URL=http://localhost:5050
+VITE_USER_ID= <an existing UserID in your database>
+```
+
+**Seed example content** (clears existing `modules` and `lessons` in database):
+
+```bash
+cd mern/server
+npm run seed
 ```
 
 **Run the backend** (http://localhost:5050):
 
 ```bash
 cd mern/server
-node --env-file=config.env server.js
+npm run seed
+npm start
 ```
 
 **Run the frontend** in a new terminal (http://localhost:5173):
@@ -71,33 +99,61 @@ cd mern/client
 npm run dev
 ```
 
-**Seed example content and a test user** (removes custom lessons from `bear_db`):
-
-```bash
-cd mern/server
-npm run seed
-```
-
-To use the seeded test user, set `VITE_USER_ID=000000000000000000000001` in
-`mern/client/.env.local` and restart the frontend if it's running.
-
 **Troubleshooting:** if MongoDB won't connect, check `ATLAS_URI` and make sure your IP is allowed in Atlas.
 
-### Agent
-1. Open the app and view the list of available modules and custom lessons on the homepage.
-2. Select a module to see its lessons.
-3. Work through a lesson and get instant feedback with a scoring percentage, and streak.
+### Notes
 
-### Admin
-Go to `http://localhost:5173/admin` (same frontend, `/admin` route) to:
-- **Find the worst conversations:** upload a JSON file of conversations and the app shows the 3 worst ones.
-- **Create a custom lesson:** fill in the lesson details and it appears on the homepage for agents.
-- View the employee dashboard and leaderboard.
+**Seed example content and a test user** (removes custom lessons from `bear_db`):
+
+Sample files for testing the FindWorstCalls use case and AddLesson use case can be found under the `sample_uploads` folder.
+
+View our database setup [here](https://docs.google.com/document/d/1wgOqfGQ9vZcIo_cZ3XIfxlciC_a50yqEBUmMIkeSgPA/edit?usp=sharing)
+
+## Code Architecture
+
+This project is a MERN application with responsibilities separated by
+architecture layer.
+
+```text
+mern/
+├── client/src/
+│   ├── interfaces/       # React pages, components, hooks, and navigation
+│   ├── application/      # Frontend services and application operations
+│   ├── domain/           # User, module, lesson, and session models
+│   └── infrastructure/   # API client and external HTTP integration
+└── server/src/
+    ├── routes/           # Express HTTP route registration
+    ├── interface_adapters/
+    ├── application/      # Use cases and data-access boundaries
+    ├── enterprise/       # Server-side entities
+    └── database/         # MongoDB access and seed data
+```
+
+The React interface loads and updates state through hooks and application
+services. Services use `apiClient` to call the Express API. On the server,
+controllers accept HTTP input, interactors execute use cases, and MongoDB data
+adapters persist modules, lessons, sessions, users, and scores. Presenters
+format use-case results as API responses.
+
+## System Architecture
+
+| Component  | Technology                   | Development address               |
+| ---------- | ---------------------------- | --------------------------------- |
+| Web client | React 19, Vite, Tailwind CSS | `http://localhost:5173`           |
+| API        | Node.js 18+, Express 5       | `http://localhost:5050`           |
+| Database   | MongoDB                      | Atlas or a local MongoDB instance |
+
+The browser application calls the Express API through
+`VITE_API_URL`, which defaults to `http://localhost:5050`. The API uses
+`ATLAS_URI` to connect to MongoDB and serves modules, lessons, sessions,
+users, leaderboard data, custom lessons, and conversation-analysis requests.
 
 ## Team
 
-- **Bianca Zhao**: [role, one line]
-- **Isabel Liu**: [role, one line]
-- **Jenny Bian**: [role, one line]
-- **Norah Liu**: [role, one line]
-- **Raymond Wu**: [role, one line]
+- [Bianca Zhao](https://github.com/biancaz1): Created the User entity, built the points and streak system, implemented lesson completion flow to update database, built the leaderboard and its frontend integration, and redesigned the frontend pages.
+- [Isabel Liu](https://github.com/issixe): Created Session entity, implemented StartSession and AddLesson use cases, implemented the Chain of Responsibility design pattern to validate custom lessons, set up the codebase structure and refactored code to match clean architecture, wrote initial seedData and seeding script, wrote initial frontend to backend routing.
+- [Jenny Bian](https://github.com/pusheen5000000): Implemented ListModules use case and ListLessons use case, created front-end for lesson page, completion page, admin page, added seeding to backend, updated database seed to clear custom lessons, create a test user.
+- [Norah Liu](https://github.com/norahliuu): Implemented the Submit Answer use case; added module weights, mood thresholds, Pip tips, and lesson-completion messages to seed data; extended Lesson and Session entities with progression, scoring, customer-mood updates, and completion logic.
+- [Raymond Wu](https://github.com/carloburger): Set up Linter for code quality (Biome) and PR template, implemented GetUserProgress usecase, designed filtering pipeline (FindWorstCalls usecase) and routed it to the frontend, added frontend details for admin page.
+
+In parternship with [**Genesys**](https://www.genesys.com) for CSC207 as part of the [Focus in Technology Leadership](https://www.technologyleadershipinitiative.com)
