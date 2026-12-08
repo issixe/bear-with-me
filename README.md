@@ -2,7 +2,6 @@
 
 Bear With Me is an interactive training web app for customer service agents to improve their ability to handle high-conflict situations by practicing in simulated customer conversations.
 
-
 ## Problem Domain
 
 Customer service agents are constantly faced with frustrated, unhappy, and intense customer interactions. Agents rarely get the chance to practice handling high conflict situations in a safe, low-stake environment. Bear With Me is a continuous self-training application for agents to log on and quickly complete a lesson at any time.
@@ -10,7 +9,6 @@ Customer service agents are constantly faced with frustrated, unhappy, and inten
 Conversation flow within each lesson is dynamic, depending how the agent chooses to respond at each stage. At the end of each conversation, agents receieve a customer satisfaction score, providing immediate feedback on how the problem was handled.
 
 Bear With Me lets agents browse training modules, practice on different lessons within the same domain, track progress, and engage with peers through the leaderboard. The admin view provides an employee overview, leaderboard, custom lesson uploads, and filtering past conversations for the lowest rated reviews.
-
 
 ## User Guide
 
@@ -39,7 +37,6 @@ Open `http://localhost:5173/admin` to:
 Admin page for employee profiles are currently placeholders;
 the custom lesson, employee overview, leaderboard, and conversation analysis
 tools are the implemented admin features.
-
 
 ## Installation and Hosting
 
@@ -105,10 +102,10 @@ npm run dev
 **Troubleshooting:** if MongoDB won't connect, check `ATLAS_URI` and make sure your IP is allowed in Atlas.
 
 ### Notes
+
 **Seed example content and a test user** (removes custom lessons from `bear_db`):
 
-Sample files for testing the FindWorstCalls use case and AddLesson use case can be found under the ``sample_uploads`` folder.
-
+Sample files for testing the FindWorstCalls use case and AddLesson use case can be found under the `sample_uploads` folder.
 
 ## Code Architecture
 
@@ -136,20 +133,18 @@ controllers accept HTTP input, interactors execute use cases, and MongoDB data
 adapters persist modules, lessons, sessions, users, and scores. Presenters
 format use-case results as API responses.
 
-
 ## System Architecture
 
-| Component | Technology | Development address |
-|---|---|---|
-| Web client | React 19, Vite, Tailwind CSS | `http://localhost:5173` |
-| API | Node.js 18+, Express 5 | `http://localhost:5050` |
-| Database | MongoDB | Atlas or a local MongoDB instance |
+| Component  | Technology                   | Development address               |
+| ---------- | ---------------------------- | --------------------------------- |
+| Web client | React 19, Vite, Tailwind CSS | `http://localhost:5173`           |
+| API        | Node.js 18+, Express 5       | `http://localhost:5050`           |
+| Database   | MongoDB                      | Atlas or a local MongoDB instance |
 
 The browser application calls the Express API through
 `VITE_API_URL`, which defaults to `http://localhost:5050`. The API uses
 `ATLAS_URI` to connect to MongoDB and serves modules, lessons, sessions,
 users, leaderboard data, custom lessons, and conversation-analysis requests.
-
 
 ## Team
 
