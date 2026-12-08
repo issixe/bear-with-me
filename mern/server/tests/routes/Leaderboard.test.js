@@ -10,6 +10,7 @@ test("completing a session makes its points available on the weekly leaderboard"
     const session = {
         userId: "dev-user",
         sessionId: "session-1",
+        lessonId: "lesson-1",
         cScore: 0,
         completed: false,
     };

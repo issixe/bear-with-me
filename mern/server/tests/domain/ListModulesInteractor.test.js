@@ -40,6 +40,8 @@ test("modules exist, ListModulesInteractor prepares success view with all lesson
                 title: "Conflict Resolution",
                 description: "Handling high conflict situations",
                 lessonIds: ["les1", "les2"],
+                _id: "database-id",
+                weights: { empathy: 1 },
             },
         ],
     });

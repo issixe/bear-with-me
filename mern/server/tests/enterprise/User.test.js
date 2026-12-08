@@ -15,6 +15,7 @@ test("recordLessonCompletion resets weekly points and advances a consecutive str
 
     user.recordLessonCompletion({
         sessionId: "session-1",
+        lessonId: "lesson-1",
         sessionScore: 75,
         date: new Date(2026, 10, 23, 12),
     });
@@ -39,11 +40,13 @@ test("recordLessonCompletion applies score differences without double-counting s
 
     user.recordLessonCompletion({
         sessionId: "session-1",
+        lessonId: "lesson-1",
         sessionScore: 85,
         date,
     });
     user.recordLessonCompletion({
         sessionId: "session-1",
+        lessonId: "lesson-1",
         sessionScore: 85,
         date,
     });
@@ -77,6 +80,7 @@ test("CompleteLessonInteractor delegates progress changes to User and persists b
     const session = {
         userId: "user-1",
         sessionId: "session-1",
+        lessonId: "lesson-1",
         cScore: 80,
         completed: false,
     };
@@ -111,12 +115,80 @@ test("recordLessonCompletion rejects invalid scores and missing session IDs", ()
         () =>
             user.recordLessonCompletion({
                 sessionId: "session-1",
+                lessonId: "lesson-1",
                 sessionScore: NaN,
             }),
         RangeError,
     );
     assert.throws(
-        () => user.recordLessonCompletion({ sessionScore: 10 }),
+        () =>
+            user.recordLessonCompletion({
+                lessonId: "lesson-1",
+                sessionScore: 10,
+            }),
         /Session ID is required/,
+    );
+});
+
+test("first completion starts a streak and repeated session scoring does not duplicate lessons", () => {
+    const user = new User();
+    const date = new Date(2026, 10, 23, 12);
+
+    user.recordLessonCompletion({
+        sessionId: "session-1",
+        lessonId: "lesson-1",
+        sessionScore: 20,
+        date,
+    });
+    user.recordLessonCompletion({
+        sessionId: "session-1",
+        lessonId: "lesson-1",
+        sessionScore: 35,
+        date,
+    });
+
+    assert.equal(user.streak, 1);
+    assert.equal(user.totalPoints, 35);
+    assert.deepEqual(user.lessonScores, { "session-1": 35 });
+    assert.deepEqual(user.completedLessonIds, ["lesson-1"]);
+});
+
+test("recordLessonCompletion advances a streak across a year boundary", () => {
+    const user = new User({
+        streak: 2,
+        lastActivity: "2026-12-31",
+    });
+
+    user.recordLessonCompletion({
+        sessionId: "session-1",
+        lessonId: "lesson-1",
+        sessionScore: 10,
+        date: new Date(2027, 0, 1, 12),
+    });
+
+    assert.equal(user.streak, 3);
+    assert.equal(user.lastActivity, "2027-01-01");
+});
+
+test("recordLessonCompletion rejects missing lesson IDs and invalid dates", () => {
+    const user = new User();
+
+    assert.throws(
+        () =>
+            user.recordLessonCompletion({
+                sessionId: "session-1",
+                sessionScore: 10,
+            }),
+        /Lesson ID is required/,
+    );
+    assert.throws(
+        () =>
+            user.recordLessonCompletion({
+                sessionId: "session-1",
+                lessonId: "lesson-1",
+                sessionScore: 10,
+                date: new Date("invalid"),
+            }),
+        /Completion date must be a valid Date/,
     );
 });
