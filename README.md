@@ -105,6 +105,7 @@ npm run dev
 **Troubleshooting:** if MongoDB won't connect, check `ATLAS_URI` and make sure your IP is allowed in Atlas.
 
 ### Notes
+**Seed example content and a test user** (removes custom lessons from `bear_db`):
 
 Sample files for testing the FindWorstCalls use case and AddLesson use case can be found under the ``sample_uploads`` folder.
 

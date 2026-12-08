@@ -80,4 +80,10 @@ export class Lesson {
     getPipWords(stageId) {
         return this.getStage(stageId).pipWords ?? "";
     }
+
+    /** Return Pip's final message when the lesson is completed */
+    getFinalPipWords(stageId) {
+        const stage = this.getStage(stageId);
+        return stage.finalPipWords ?? stage.pipWords ?? "";
+    }
 }

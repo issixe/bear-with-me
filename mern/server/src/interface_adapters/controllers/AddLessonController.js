@@ -14,6 +14,7 @@ export class AddLessonController {
                     answers: stage?.answers,
                     nextStage: stage?.next_stage,
                     pipWords: stage?.pipWords,
+                    finalPipWords: stage?.finalPipWords,
                 },
             ]),
         );
