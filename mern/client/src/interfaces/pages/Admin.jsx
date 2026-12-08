@@ -215,7 +215,7 @@ export default function Admin() {
               disabled={!lessonFile || uploading}
               className="cursor-pointer rounded-lg border-0 bg-[var(--selection)] px-4 py-2.5 font-semibold text-[var(--selection-text)] hover:bg-[#d7ebdd] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {uploading ? "Submitting..." : "Submit lesson"}
+              {uploading ? "Submitting..." : "Submit"}
             </button>
             {status !== "idle" && (
               <p
@@ -262,7 +262,7 @@ export default function Admin() {
             >
               {conversationStatus === "uploading"
                 ? "Submitting..."
-                : "Submit conversations"}
+                : "Submit"}
             </button>
             {conversationStatus !== "idle" && (
               <p
