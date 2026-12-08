@@ -260,9 +260,7 @@ export default function Admin() {
               }
               className="cursor-pointer rounded-lg border-0 bg-[var(--selection)] px-4 py-2.5 font-semibold text-[var(--selection-text)] hover:bg-[#d7ebdd] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {conversationStatus === "uploading"
-                ? "Submitting..."
-                : "Submit"}
+              {conversationStatus === "uploading" ? "Submitting..." : "Submit"}
             </button>
             {conversationStatus !== "idle" && (
               <p
