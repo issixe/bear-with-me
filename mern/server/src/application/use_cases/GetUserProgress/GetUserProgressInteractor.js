@@ -1,38 +1,46 @@
-// 1. Receive the agent ID.
-// 2. Load the agent's recorded training progress (in the agent profile).
+// 1. Receive the user ID.
+// 2. Load the user's recorded training progress.
 // 3. Determine the current streak using domain rules
 //    and the current date in the agreed timezone.
-// 4. Return overall points, current streak,
+// 4. Return the user's name, overall points, current streak,
 //    and completed-lesson progress.
 // 5. Do not award points or record a new completion.
+import { ResetStreakInputData } from "../ResetStreak/ResetStreakInputData.js";
 import { GetUserProgressInputBoundary } from "./GetUserProgressInputBoundary.js";
 import { GetUserProgressOutputData } from "./GetUserProgressOutputData.js";
 
 export class GetUserProgressInteractor extends GetUserProgressInputBoundary {
-    constructor({ dataAccess, presenter }) {
+    constructor({ dataAccess, resetStreak, outputBoundary }) {
         super();
         this.dataAccess = dataAccess;
-        this.presenter = presenter;
+        this.resetStreak = resetStreak;
+        this.outputBoundary = outputBoundary;
     }
 
-    async execute({ agentId }) {
-        if (!agentId) {
-            throw new Error("Agent ID is required");
+    async execute({ userId }) {
+        if (!userId) {
+            this.outputBoundary.prepareFailView("userId is required");
+            return;
         }
 
-        const userProfile = await this.dataAccess.getUserById(agentId);
+        await this.resetStreak.execute(new ResetStreakInputData({ userId }));
+        const userProfile = await this.dataAccess.getUserById(userId);
 
         if (!userProfile) {
-            throw new Error(`User with ID ${agentId} not found`);
+            this.outputBoundary.prepareFailView(
+                `User with ID ${userId} not found`,
+            );
+            return;
         }
 
         const outputData = new GetUserProgressOutputData({
-            agentId: userProfile.agentId,
+            userId: userProfile.userId,
+            username: userProfile.username,
             streak: userProfile.streak,
             totalPoints: userProfile.totalPoints,
-            completedModules: userProfile.completedModules,
+            completedLessonIds: userProfile.completedLessonIds,
         });
 
-        return this.presenter.present(outputData);
+        return this.outputBoundary.prepareSuccessView(outputData);
     }
 }

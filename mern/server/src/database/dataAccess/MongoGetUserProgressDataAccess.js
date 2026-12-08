@@ -3,23 +3,22 @@ import { GetUserProgressDataAccess } from "../../application/use_cases/GetUserPr
 import db from "../connection.js";
 
 export class MongoGetUserProgressDataAccess extends GetUserProgressDataAccess {
-    async getUserById(agentId) {
-        if (!ObjectId.isValid(agentId)) {
-            return null;
-        }
-        const user = await db.collection("users").findOne(
-            { _id: new ObjectId(agentId) },
-            //TODO: define projection to match existing user profile structure
-        );
+    async getUserById(userId) {
+        const mongoUserId = ObjectId.isValid(userId)
+            ? new ObjectId(userId)
+            : userId;
+
+        const user = await db.collection("users").findOne({ _id: mongoUserId });
 
         if (!user) {
             return null;
         }
         return {
-            agentId: user._id.toString(),
+            userId: user._id.toString(),
+            username: user.username,
             totalPoints: user.totalPoints,
-            completedModules: user.completedModules,
-            streak: user.streak,
+            completedLessonIds: user.completedLessonIds ?? [],
+            streak: user.streak ?? 0,
         };
     }
 }

@@ -1,0 +1,130 @@
+{
+  "lesson_id": "late_delivery",
+  "title": "Handling a Late Delivery Complaint",
+  "starting_stage": "initial complaint",
+  "stages": {
+    "initial complaint": {
+      "customer responses": {
+        "calm": "Hi, my order was supposed to arrive three days ago and it still hasn't come.",
+        "frustrated": "My order is three days late and nobody has told me anything. What's going on?",
+        "angry": "This is ridiculous! My order is three days late and I needed it for an event this weekend!"
+      },
+      "answers": {
+        "A": {
+          "text": "I'm sorry your order hasn't arrived. Let me look up the tracking details so we can find out exactly where it is.",
+          "scores": {
+            "compliance": 95,
+            "process": 90,
+            "communication": 95,
+            "efficiency": 90,
+            "outcome": 90
+          }
+        },
+        "B": {
+          "text": "Deliveries are sometimes late. You'll just have to wait a bit longer.",
+          "scores": {
+            "compliance": 40,
+            "process": 30,
+            "communication": 20,
+            "efficiency": 40,
+            "outcome": 20
+          }
+        },
+        "C": {
+          "text": "That's the courier's fault, not ours. You should contact them.",
+          "scores": {
+            "compliance": 15,
+            "process": 10,
+            "communication": 10,
+            "efficiency": 20,
+            "outcome": 10
+          }
+        }
+      },
+      "pipWords": "You got this!",
+      "next_stage": "investigation"
+    },
+    "investigation": {
+      "customer responses": {
+        "calm": "Thanks for checking. What does the tracking say?",
+        "frustrated": "Okay, so where is it? I need a real answer.",
+        "angry": "I don't want excuses. Tell me where my package is right now!"
+      },
+      "answers": {
+        "A": {
+          "text": "It should definitely arrive tomorrow, I promise.",
+          "scores": {
+            "compliance": 25,
+            "process": 30,
+            "communication": 50,
+            "efficiency": 60,
+            "outcome": 30
+          }
+        },
+        "B": {
+          "text": "The tracking shows it's delayed at the regional depot. I can request an urgent redelivery or arrange a replacement, whichever works better for you.",
+          "scores": {
+            "compliance": 95,
+            "process": 95,
+            "communication": 90,
+            "efficiency": 90,
+            "outcome": 95
+          }
+        },
+        "C": {
+          "text": "I can't see much here. Try checking the tracking link yourself.",
+          "scores": {
+            "compliance": 30,
+            "process": 20,
+            "communication": 25,
+            "efficiency": 35,
+            "outcome": 20
+          }
+        }
+      },
+      "pipWords": "Good job!",
+      "next_stage": "resolution"
+    },
+    "resolution": {
+      "customer responses": {
+        "calm": "A replacement would be great, thank you.",
+        "frustrated": "Fine, send a replacement. But I want to know when it's coming.",
+        "angry": "Just send the replacement. And it better actually arrive this time."
+      },
+      "answers": {
+        "A": {
+          "text": "Okay, it's done. Bye.",
+          "scores": {
+            "compliance": 50,
+            "process": 40,
+            "communication": 15,
+            "efficiency": 70,
+            "outcome": 40
+          }
+        },
+        "B": {
+          "text": "I've arranged a replacement with express shipping. You'll get a tracking email within the hour, and it's due in two business days. Is there anything else I can help with?",
+          "scores": {
+            "compliance": 95,
+            "process": 95,
+            "communication": 95,
+            "efficiency": 90,
+            "outcome": 95
+          }
+        },
+        "C": {
+          "text": "You won't have any more problems with this order.",
+          "scores": {
+            "compliance": 20,
+            "process": 30,
+            "communication": 40,
+            "efficiency": 50,
+            "outcome": 25
+          }
+        }
+      },
+      "pipWords": "Nice work!",
+      "next_stage": null
+    }
+  }
+}

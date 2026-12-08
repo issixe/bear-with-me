@@ -1,79 +1,68 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
-import {
-  exampleLessons,
-  exampleModules,
-} from "../../../../server/src/database/seeds/seedData.js";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import pip from "../../assets/pip/thumbs-up.png";
+import speakerIcon from "../../assets/speaker.png";
+import { useServices } from "../context/ServicesContext";
+import { useLessons } from "../hooks/useLessons";
 import { useOpenLesson } from "../hooks/useSessions";
 import { useCurrentUser } from "../hooks/useUsers";
 
 const Learn = () => {
-  const [params] = useSearchParams();
   const location = useLocation();
   const session = location.state?.session ?? null;
 
-  const id = params.get("lesson") ?? "double_billing";
-  const lesson = exampleLessons.find((item) => item.lesson_id === id);
-
-  if (!lesson) {
-    return (
-      <main className="p-6">
-        Lesson not found.{" "}
-        <Link to="/" className="underline">
-          Back home
-        </Link>
-      </main>
-    );
-  }
-
-  return (
-    <Lesson key={session?.sessionId ?? id} lesson={lesson} session={session} />
-  );
+  if (!session) return <Navigate to="/" replace />;
+  return <Lesson key={session.sessionId} session={session} />;
 };
 
-const MOOD_TENSION = { angry: 70, frustrated: 50, calm: 20 };
-
-function Lesson({ lesson, session }) {
-  const module = exampleModules.find((item) =>
-    item.lessons.includes(lesson.lesson_id),
+function Lesson({ session }) {
+  const { lessons: moduleLessons } = useLessons(session.moduleId);
+  const currentIndex = moduleLessons.findIndex(
+    (item) => item.id === session.lessonId,
   );
-  const [stageId, setStageId] = useState(
-    session?.stage ?? lesson.starting_stage,
-  );
-  const [tension, setTension] = useState(
-    MOOD_TENSION[session?.customerMood] ?? 70,
-  );
-  const [history, setHistory] = useState([]);
-  const [complete, setComplete] = useState(false);
-  const latest = useRef(null);
-  const stage = lesson.stages[stageId];
-  const progress = Math.round(
-    (history.length / Object.keys(lesson.stages).length) * 100,
-  );
-  const isFirstRound = history.length === 0 && session !== null;
-
+  const nextLessonId =
+    currentIndex >= 0 ? moduleLessons[currentIndex + 1]?.id : null;
+  const { sessionService } = useServices();
   const { user } = useCurrentUser();
+  const navigate = useNavigate();
   const { openLesson, opening, error: startError } = useOpenLesson(user?.id);
 
-  const mood = isFirstRound
-    ? session.customerMood
-    : tension > 65
-      ? "angry"
-      : tension > 35
-        ? "frustrated"
-        : "calm";
+  // StartSession currently returns stage/options.
+  // SubmitAnswer returns stageId/answerOptions.
+  const [sessionProgress, setSessionProgress] = useState(() =>
+    session
+      ? {
+          ...session,
+          stageId: session.stageId ?? session.stage,
+          answerOptions: session.answerOptions ?? session.options ?? [],
+          isFinished: session.isFinished ?? false,
+        }
+      : null,
+  );
 
-  const customer = isFirstRound
-    ? session.customerResponse
-    : stage["customer responses"][mood];
+  const [history, setHistory] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
 
-  const options = isFirstRound
-    ? session.options
-    : Object.entries(stage.answers).map(([answerId, a]) => ({
-        answerId,
-        text: a.text,
-      }));
+  const [savingCompletion, setSavingCompletion] = useState(false);
+  const [completionError, setCompletionError] = useState(null);
+  const [completionSaved, setCompletionSaved] = useState(false);
+  const [completionStreak, setCompletionStreak] = useState(null);
+  const completionSavingRef = useRef(false);
+  const submittingRef = useRef(false);
+  const latest = useRef(null);
+
+  const stageId = sessionProgress?.stageId;
+  const mood = sessionProgress?.customerMood;
+  const customer = sessionProgress?.customerResponse ?? "";
+  const options = sessionProgress?.answerOptions ?? [];
+  const complete = sessionProgress?.isFinished ?? false;
+  const pipWords = sessionProgress?.pipWords;
+
+  // Visual indicator based on the mood returned by the backend.
+  const cScore = sessionProgress?.cScore ?? 0;
+
+  const progress = Math.round((history.length / session.stageCount) * 100);
 
   useEffect(() => {
     if (history.length)
@@ -82,26 +71,99 @@ function Lesson({ lesson, session }) {
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
 
-  function choose(answerId) {
-    const answer = stage.answers[answerId];
-    const score =
-      Object.values(answer.scores).reduce((sum, v) => sum + v, 0) /
-      Object.keys(answer.scores).length;
+  async function saveCompletion(score) {
+    if (completionSavingRef.current || completionSaved) return;
+    if (!session.sessionId || !user?.id) {
+      setCompletionError(
+        new Error("Open this lesson from the homepage to save your score."),
+      );
+      return;
+    }
+    completionSavingRef.current = true;
+    setSavingCompletion(true);
+    setCompletionError(null);
+    try {
+      const result = await sessionService.complete({
+        sessionId: session.sessionId,
+        userId: user.id,
+        username: user.name,
+        sessionScore: score,
+      });
+      setCompletionStreak(result.streak);
+      setCompletionSaved(true);
+    } catch (error) {
+      setCompletionError(error);
+    } finally {
+      completionSavingRef.current = false;
+      setSavingCompletion(false);
+    }
+  }
 
-    setHistory([...history, { stageId, customer, mood, answer: answer.text }]);
-    setTension(
-      Math.max(
-        0,
-        Math.min(100, tension + (score >= 75 ? -25 : score >= 40 ? 5 : 20)),
-      ),
+  async function choose(answerId) {
+    if (submittingRef.current || complete) return;
+
+    if (!sessionProgress?.sessionId || !user?.id || !session.moduleId) {
+      setSubmitError("Open the lesson from the module list first.");
+      return;
+    }
+
+    const selectedAnswer = options.find(
+      (option) => option.answerId === answerId,
     );
-    if (stage.next_stage === null) setComplete(true);
-    else setStageId(stage.next_stage);
+
+    if (!selectedAnswer) return;
+
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const result = await sessionService.submitAnswer({
+        sessionId: sessionProgress.sessionId,
+        userId: user.id,
+        moduleId: session.moduleId,
+        stageId,
+        answerId,
+      });
+
+      setHistory((previous) => [
+        ...previous,
+        {
+          stageId,
+          customer,
+          mood,
+          answer: selectedAnswer.text,
+          score: result.earnedScore,
+        },
+      ]);
+
+      // The backend supplies the next stage, mood, and options.
+      setSessionProgress(result);
+      if (result.isFinished) await saveCompletion(result.cScore);
+    } catch (error) {
+      setSubmitError(error.message || "Could not submit your answer.");
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
   }
 
   function speak(text) {
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+  }
+
+  function showCompletion() {
+    navigate("/module-complete", {
+      state: {
+        lessonTitle: session.title,
+        moduleTitle: session.moduleTitle,
+        scores: history.map((turn) => turn.score),
+        cScore,
+        streakDays: completionStreak ?? user?.streak ?? 0,
+        nextLessonId,
+      },
+    });
   }
 
   function customerMessage(text, customerMood) {
@@ -129,7 +191,7 @@ function Lesson({ lesson, session }) {
             aria-label="Read customer message aloud"
             className="rounded-full border border-stone-300 p-2 hover:bg-white"
           >
-            🔊
+            <img src={speakerIcon} alt="" className="size-5 object-contain" />
           </button>
         )}
       </div>
@@ -137,63 +199,54 @@ function Lesson({ lesson, session }) {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-6xl text-[#24413B] md:flex">
-      <aside className="border-b border-stone-200 bg-white p-4 md:sticky md:top-6 md:max-h-[calc(100dvh-3rem)] md:w-56 md:shrink-0 md:self-start md:overflow-y-auto md:border-r md:border-b-0">
-        <Link to="/" className="font-bold hover:underline">
+    <main className="flex min-h-dvh w-full text-[#24413B]">
+      <aside className="sticky top-0 flex h-dvh w-64 shrink-0 self-start flex-col border-r border-stone-200 bg-white p-5">
+        <Link
+          to="/"
+          className="flex min-h-14 items-center rounded-xl px-4 py-4 text-base font-extrabold normal-case text-stone-600 transition-colors hover:bg-[var(--selection)] hover:text-[var(--selection-text)]"
+        >
           ← My Progress
         </Link>
-        <p className="mt-6 mb-3 font-bold">{module?.title}</p>
+        <p className="mt-8 mb-3 px-4 text-base font-extrabold normal-case">
+          {session.moduleTitle}
+        </p>
         <nav
           aria-label="Module lessons"
-          className="flex gap-2 overflow-x-auto md:flex-col"
+          className="min-h-0 flex-1 overflow-y-auto"
         >
-          {module?.lessons.map((id) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => openLesson(id)}
-              disabled={opening}
-              aria-current={id === lesson.lesson_id ? "page" : undefined}
-              className={`min-w-40 shrink-0 rounded-lg p-3 text-left text-sm md:min-w-0 disabled:cursor-wait disabled:opacity-60 ${
-                id === lesson.lesson_id
-                  ? "bg-[var(--selection)] font-bold text-[var(--selection-text)]"
-                  : "hover:bg-stone-100"
-              }`}
-            >
-              {exampleLessons.find((item) => item.lesson_id === id)?.title}
-            </button>
-          ))}
+          <div className="flex flex-col gap-4">
+            {moduleLessons.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => openLesson(item.id)}
+                disabled={opening || submitting || savingCompletion}
+                aria-current={item.id === session.lessonId ? "page" : undefined}
+                className={`flex min-h-14 shrink-0 items-center rounded-xl px-4 py-4 text-left text-base font-extrabold normal-case transition-colors disabled:opacity-60 ${
+                  item.id === session.lessonId
+                    ? "bg-[var(--selection)] text-[var(--selection-text)] ring-1 ring-[#bfe2ef]"
+                    : "text-stone-600 hover:bg-[var(--selection)] hover:text-[var(--selection-text)]"
+                }`}
+              >
+                {item.title}
+              </button>
+            ))}
+          </div>
         </nav>
-        <img
-          src={pip}
-          alt="Pip cheering you on"
-          className="mx-auto mt-8 hidden w-32 md:block"
-        />
         {startError && (
-          <p role="alert" className="mt-2 text-sm text-red-700">
+          <p role="alert" className="mt-2 text-base text-red-700">
             Couldn't start that lesson. Try again.
           </p>
         )}
+        <img
+          src={pip}
+          alt="Pip the bear"
+          className="mx-auto mt-auto w-36 shrink-0 pt-4"
+        />
       </aside>
-
       <section className="min-w-0 flex-1 bg-[var(--background)]">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 bg-white p-5">
-          <h1 className="text-xl font-extrabold">{lesson.title}</h1>
-          <div className="flex items-center gap-2 text-sm">
-            <label htmlFor="tension">Tension {tension}%</label>
-            <meter
-              id="tension"
-              min="0"
-              max="100"
-              low="35"
-              high="65"
-              optimum="0"
-              value={tension}
-              className="w-28"
-            >
-              {tension}%
-            </meter>
-          </div>
+        <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 bg-white p-5">
+          <h1 className="text-xl font-extrabold">{session.title}</h1>
           <div className="w-full text-sm">
             <label htmlFor="lesson-progress">
               Lesson progress: {progress}%
@@ -202,7 +255,7 @@ function Lesson({ lesson, session }) {
               id="lesson-progress"
               max="100"
               value={progress}
-              className="mt-1 block h-2 w-full accent-[#287F6E]"
+              className="lesson-progress mt-1 block h-2 w-full"
             >
               {progress}%
             </progress>
@@ -210,6 +263,27 @@ function Lesson({ lesson, session }) {
         </header>
 
         <div className="space-y-6 p-4 md:p-6">
+          {savingCompletion && <p role="status">Saving your score...</p>}
+          {completionError && (
+            <div className="flex items-center gap-3">
+              <p role="alert" className="text-red-700">
+                {completionError.message || "Could not save your score."}
+              </p>
+              <button
+                type="button"
+                onClick={() => void saveCompletion(cScore)}
+                disabled={savingCompletion}
+                className="font-bold underline"
+              >
+                Retry saving score
+              </button>
+            </div>
+          )}
+          {submitError && (
+            <p role="alert" className="text-red-700">
+              {submitError}
+            </p>
+          )}
           {history.map((turn) => (
             <div key={turn.stageId} className="space-y-4">
               {customerMessage(turn.customer, turn.mood)}
@@ -220,23 +294,28 @@ function Lesson({ lesson, session }) {
             </div>
           ))}
           <div ref={latest} aria-live="polite">
-            {complete ? (
-              <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center">
-                <h2 className="text-2xl font-bold">Lesson complete!</h2>
-                <p className="my-3">
-                  You finished all {history.length} stages. Final customer
-                  tension: {tension}%.
-                </p>
-                <p className="mb-4 text-sm text-stone-500">
-                  This is a sample lesson. Progress is not saved yet.
-                </p>
-                <Link
-                  to="/"
-                  className="inline-block rounded-lg bg-[#287F6E] px-4 py-2 text-white"
-                >
-                  Back to modules
-                </Link>
+            {typeof pipWords === "string" && pipWords.trim() && (
+              <div className="mb-6 flex items-center gap-3">
+                <img
+                  src={pip}
+                  alt=""
+                  className="h-16 w-16 shrink-0 object-contain"
+                />
+                <div className="min-w-0 rounded-2xl border border-[#287F6E] bg-white p-4">
+                  <p className="mb-1 text-sm font-bold">Pip</p>
+                  <p className="whitespace-pre-line">{pipWords}</p>
+                </div>
               </div>
+            )}
+            {complete ? (
+              <button
+                type="button"
+                onClick={showCompletion}
+                disabled={savingCompletion || !completionSaved}
+                className="w-full rounded-xl bg-[#267a6b] p-3 font-bold text-white disabled:cursor-wait disabled:opacity-60"
+              >
+                Complete
+              </button>
             ) : (
               <div className="space-y-4">
                 {customerMessage(customer, mood)}
@@ -248,6 +327,7 @@ function Lesson({ lesson, session }) {
                         key={option.answerId}
                         type="button"
                         onClick={() => choose(option.answerId)}
+                        disabled={submitting || savingCompletion || complete}
                         className="w-full rounded-xl border border-stone-200 p-3 text-left hover:border-[#287F6E] hover:bg-[var(--selection)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#287F6E]"
                       >
                         {option.text}
