@@ -68,6 +68,7 @@ for (const normalized of [false, true]) {
       { prepareSuccessView: (value) => value },
     );
     const first = await interactor.execute({
+      userId: "agent",
       sessionId: "session",
       moduleId: "module",
       answerId: "A",
@@ -78,6 +79,7 @@ for (const normalized of [false, true]) {
     assert.equal(first.customerResponse, "Thanks");
     assert.equal(first.pipWords, "Keep going");
     const last = await interactor.execute({
+      userId: "agent",
       sessionId: "session",
       moduleId: "module",
       answerId: "A",

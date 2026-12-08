@@ -5,7 +5,11 @@ import { ListLessonsInputData } from "../../src/application/use_cases/ListLesson
 import { ListLessonsOutputData } from "../../src/application/use_cases/ListLessons/ListLessonsOutputData.js";
 
 // building fake dependencies
-function createFakeDataAccess({ module = null, lessons = [] } = {}) {
+function createFakeDataAccess({
+    module = null,
+    lessons = [],
+    failOnLessonLookup = false,
+} = {}) {
     return {
         async findModuleById(moduleId) {
             if (!module || module.id !== moduleId) {
@@ -14,6 +18,9 @@ function createFakeDataAccess({ module = null, lessons = [] } = {}) {
             return module;
         },
         async findLessonsByModuleId(moduleId) {
+            if (failOnLessonLookup) {
+                throw new Error("DB connection failed");
+            }
             if (!module || module.id !== moduleId) {
                 return [];
             }
@@ -103,4 +110,24 @@ test("module does not exist, ListLessonInteractor prepares fail view", async () 
 
     assert.equal(presenter.successData, null);
     assert.equal(presenter.failMessage, 'Module "modMissing" not found.');
+});
+
+test("lesson lookup failure prepares a fail view without success data", async () => {
+    const dataAccess = createFakeDataAccess({
+        module: { id: "mod1", title: "Conflict Resolution" },
+        failOnLessonLookup: true,
+    });
+    const presenter = createFakePresenter();
+    const interactor = new ListLessonsInteractor({
+        dataAccess,
+        outputBoundary: presenter,
+    });
+
+    await interactor.execute(new ListLessonsInputData({ moduleId: "mod1" }));
+
+    assert.equal(presenter.successData, null);
+    assert.equal(
+        presenter.failMessage,
+        "Could not load lessons for module mod1.",
+    );
 });
