@@ -1,18 +1,20 @@
+const moduleWeight = {
+    compliance: 0.2,
+    process: 0.2,
+    communication: 0.2,
+    efficiency: 0.2,
+    outcome: 0.2,
+};
+
+const moodThreshold = {
+    angry: [0, 40],
+    frustrated: [40, 75],
+    calm: [75, null],
+};
+
 export const exampleModules = [
     {
         module_id: "conflict_resolution",
-        moduleWeight: {
-            compliance: 0.2,
-            process: 0.2,
-            communication: 0.2,
-            efficiency: 0.2,
-            outcome: 0.2,
-        },
-        moodThreshold: {
-            angry: [0, 40],
-            frustrated: [40, 75],
-            calm: [75, null],
-        },
         title: "Conflict Resolution",
         description:
             "Learn how to respond when a customer is upset or frustrated.",
@@ -65,7 +67,7 @@ export const exampleModules = [
             "Help customers choose, change, or cancel services with confidence.",
         lessons: ["change_plan", "cancel_service"],
     },
-];
+].map((module) => ({ moduleWeight, moodThreshold, ...module }));
 
 // Each scenario has its own request and next step, with a shared three-stage
 // conversation shape matching the original lesson below.
@@ -211,7 +213,8 @@ function createSampleLesson([lesson_id, title, request, nextStep]) {
                     B: answer("You will have to try again later.", 35),
                     C: answer("That does not sound like our problem.", 10),
                 },
-                pipWords: "",
+                pipWords:
+                    "You've got this! Start by acknowledging the customer's concern.",
                 next_stage: "investigation",
             },
             investigation: {
@@ -228,7 +231,7 @@ function createSampleLesson([lesson_id, title, request, nextStep]) {
                     B: answer(nextStep, 95),
                     C: answer("Try checking the website yourself.", 35),
                 },
-                pipWords: "",
+                pipWords: "Keep it up! Give the customer a clear next step.",
                 next_stage: "resolution",
             },
             resolution: {
@@ -245,7 +248,9 @@ function createSampleLesson([lesson_id, title, request, nextStep]) {
                         95,
                     ),
                 },
-                pipWords: "",
+                pipWords:
+                    "You're almost there! Confirm what the customer can expect.",
+                finalPipWords: "Great work! You completed the call.",
                 next_stage: null,
             },
         },
@@ -383,6 +388,7 @@ export const exampleLessons = [
                     },
                 },
                 pipWords: "YOU GOT THIS!!",
+                finalPipWords: "Great work! You completed the call.",
                 next_stage: null,
             },
         },

@@ -1,7 +1,7 @@
-import test from "node:test";
 import assert from "node:assert/strict";
-import { ListModulesInteractor } from "../../src/application/use_cases/ListModules/ListModulesInteractor.js";
+import test from "node:test";
 import { ListModulesInputData } from "../../src/application/use_cases/ListModules/ListModulesInputData.js";
+import { ListModulesInteractor } from "../../src/application/use_cases/ListModules/ListModulesInteractor.js";
 import { ListModulesOutputData } from "../../src/application/use_cases/ListModules/ListModulesOutputData.js";
 
 // building fake dependencies
@@ -37,9 +37,11 @@ test("modules exist, ListModulesInteractor prepares success view with all lesson
         modules: [
             {
                 id: "mod1",
-                title:"Conflict Resolution",
+                title: "Conflict Resolution",
                 description: "Handling high conflict situations",
                 lessonIds: ["les1", "les2"],
+                _id: "database-id",
+                weights: { empathy: 1 },
             },
         ],
     });
@@ -89,4 +91,4 @@ test("dataAccess throws error, ListModulesInteractor prepares fail view", async 
 
     assert.equal(presenter.successData, null);
     assert.equal(presenter.failMessage, "Could not load modules.");
-})
+});
