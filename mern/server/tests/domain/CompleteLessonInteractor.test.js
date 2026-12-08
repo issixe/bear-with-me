@@ -22,7 +22,7 @@ function createFakeDataAccess({
         calls: [],
         savedSession: null,
         savedUser: null,
-        async findSessionById(sessionId) {
+        async findSessionById(_sessionId) {
             this.calls.push("findSessionById");
             if (failOnSessionLookup) throw new Error("session lookup failed");
             return session;
