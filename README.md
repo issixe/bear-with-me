@@ -152,10 +152,10 @@ users, leaderboard data, custom lessons, and conversation-analysis requests.
 
 ## Team
 
-- [Bianca Zhao](https://github.com/biancaz1): 
-- [Isabel Liu](https://github.com/issixe): 
-- [Jenny Bian](https://github.com/pusheen5000000): 
-- [Norah Liu](https://github.com/norahliuu): 
+- [Bianca Zhao](https://github.com/biancaz1): Created the User entity, built the points and streak system, implemented lesson completion flow to update database, built the leaderboard and its frontend integration, and redesigned the frontend pages.
+- [Isabel Liu](https://github.com/issixe): Created Session entity, implemented StartSession and AddLesson use cases, implemented the Chain of Responsibility design pattern to validate custom lessons, set up the codebase structure and refactored code to match clean architecture, wrote initial seedData and seeding script, wrote initial frontend to backend routing.
+- [Jenny Bian](https://github.com/pusheen5000000): Implemented ListModules use case and ListLessons use case, created front-end for lesson page, completion page, admin page, added seeding to backend, updated database seed to clear custom lessons, create a test user.
+- [Norah Liu](https://github.com/norahliuu): Implemented the Submit Answer use case; added module weights, mood thresholds, Pip tips, and lesson-completion messages to seed data; extended Lesson and Session entities with progression, scoring, customer-mood updates, and completion logic.
 - [Raymond Wu](https://github.com/carloburger): 
 
 In parternship with [**Genesys**](https://www.genesys.com) for CSC207 as part of the [Focus in Technology Leadership](https://www.technologyleadershipinitiative.com)
