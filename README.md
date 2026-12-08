@@ -108,6 +108,8 @@ npm run dev
 
 Sample files for testing the FindWorstCalls use case and AddLesson use case can be found under the ``sample_uploads`` folder.
 
+View our database setup [here](https://docs.google.com/document/d/1wgOqfGQ9vZcIo_cZ3XIfxlciC_a50yqEBUmMIkeSgPA/edit?usp=sharing)
+
 
 ## Code Architecture
 
